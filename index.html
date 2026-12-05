@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="मेरो खाता">
+<title>मेरो खाता - Personal Ledger & Interest App</title>
+<style>
+  :root {
+    --bg: #f3f5f9;
+    --card: #ffffff;
+    --text: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --primary: #1d4ed8;
+    --primary-light: #dbeafe;
+    --green: #059669;
+    --green-bg: #d1fae5;
+    --red: #dc2626;
+    --red-bg: #fee2e2;
+    --amber: #d97706;
+    --amber-bg: #fef3c7;
+    --radius: 14px;
+  }
+  .dark {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #334155;
+    --primary: #3b82f6;
+    --primary-light: #1e3a8a;
+    --green: #10b981;
+    --green-bg: #064e3b;
+    --red: #f87171;
+    --red-bg: #7f1d1d;
+    --amber: #fbbf24;
+    --amber-bg: #78350f;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 85px; -webkit-tap-highlight-color: transparent; }
+  .header {
+    background: var(--primary); color: #fff; padding: 14px 16px;
+    position: sticky; top: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  }
+  .header h1 { margin: 0; font-size: 18px; font-weight: 700; }
+  .header small { font-size: 11px; opacity: 0.9; display: block; }
+  .top-actions { display: flex; gap: 6px; align-items: center; }
+  .pill-btn {
+    background: rgba(255,255,255,0.2); border: none; color: #fff; padding: 5px 10px;
+    border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .container { max-width: 680px; margin: 0 auto; padding: 12px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .stat-box { padding: 10px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); }
+  .stat-label { font-size: 11px; color: var(--muted); }
+  .stat-val { font-size: 16px; font-weight: 700; margin-top: 3px; }
+  .green { color: var(--green); }
+  .red { color: var(--red); }
+  .amber { color: var(--amber); }
+  .btn {
+    border: none; border-radius: 10px; padding: 10px 14px; font-size: 13px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-amber { background: var(--amber); color: #fff; }
+  .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+  .btn-block { width: 100%; }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; margin-top: 10px; }
+  input, select, textarea {
+    width: 100%; padding: 9px 10px; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--text); font-size: 14px;
+  }
+  .bs-box {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px; margin-top: 4px;
+  }
+  .bs-tag { font-size: 11px; color: var(--primary); font-weight: 700; margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .nav {
+    position: fixed; bottom: 0; left: 0; right: 0; background: var(--card);
+    border-top: 1px solid var(--border); display: flex; justify-content: space-around;
+    padding: 8px 4px env(safe-area-inset-bottom, 10px); z-index: 60;
+  }
+  .nav-item {
+    border: none; background: none; color: var(--muted); font-size: 11px; font-weight: 600;
+    display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; flex: 1;
+  }
+  .nav-item.active { color: var(--primary); }
+  .nav-icon { font-size: 18px; }
+  .hidden { display: none !important; }
+  .list-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 0; border-bottom: 1px solid var(--border);
+  }
+  .list-item:last-child { border-bottom: none; }
+  .badge {
+    font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 12px; display: inline-block;
+  }
+  .badge-green { background: var(--green-bg); color: var(--green); }
+  .badge-red { background: var(--red-bg); color: var(--red); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber); }
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 100;
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  .modal {
+    background: var(--card); width: 100%; max-width: 680px; max-height: 92vh; overflow-y: auto;
+    border-radius: 18px 18px 0 0; padding: 16px;
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .modal-header h3 { margin: 0; font-size: 16px; }
+  .pin-overlay {
+    position: fixed; inset: 0; background: var(--bg); z-index: 200;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+  }
+  .pin-dots { display: flex; gap: 12px; margin: 16px 0; }
+  .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--primary); }
+  .pin-dot.filled { background: var(--primary); }
+  .keypad { display: grid; grid-template-columns: repeat(3, 72px); gap: 12px; }
+  .key {
+    height: 56px; border-radius: 14px; border: 1px solid var(--border); background: var(--card);
+    color: var(--text); font-size: 20px; font-weight: 700; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<!-- PIN LOCK SCREEN -->
+<div id="pinScreen" class="pin-overlay hidden">
+  <div style="font-size:34px;">🔒</div>
+  <h2 style="margin:8px 0 4px;">मेरो खाता सुरक्षित छ</h2>
+  <p style="margin:0;color:var(--muted);font-size:13px;">जारी राख्न ४-अङ्कको PIN हाल्नुहोस्</p>
+  <div class="pin-dots" id="pinDots">
+    <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+  </div>
+  <div class="keypad">
+    <button class="key" onclick="pressPin('1')">1</button>
+    <button class="key" onclick="pressPin('2')">2</button>
+    <button class="key" onclick="pressPin('3')">3</button>
+    <button class="key" onclick="pressPin('4')">4</button>
+    <button class="key" onclick="pressPin('5')">5</button>
+    <button class="key" onclick="pressPin('6')">6</button>
+    <button class="key" onclick="pressPin('7')">7</button>
+    <button class="key" onclick="pressPin('8')">8</button>
+    <button class="key" onclick="pressPin('9')">9</button>
+    <button class="key" onclick="clearPin()">C</button>
+    <button class="key" onclick="pressPin('0')">0</button>
+    <button class="key" onclick="delPin()">⌫</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div>
+    <h1>मेरो खाता (Mero Khata)</h1>
+    <small id="todayBsDisplay">आजको मिति लोड हुँदैछ...</small>
+  </div>
+  <div class="top-actions">
+    <button class="pill-btn" id="currencyBtn" onclick="toggleCurrency()">NPR (रु.)</button>
+    <button class="pill-btn" onclick="toggleDark()">🌓</button>
+  </div>
+</div>
+
+<div class="container">
+  <!-- TAB 1: DASHBOARD -->
+  <div id="tab-home">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span class="stat-label">कुल उपलब्ध मौज्दात (बैंक + नगद)</span>
+        <span class="badge badge-green" id="activeCurrTag">NPR</span>
+      </div>
+      <div class="stat-val" style="font-size:24px;margin:6px 0 12px;" id="totalBalance">रु. 0</div>
+      <div class="grid-2">
+        <div class="stat-box">
+          <div class="stat-label">पाउनुपर्ने सावाँ (Receivable)</div>
+          <div class="stat-val green" id="totalReceivable">रु. 0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">तिर्नुपर्ने सावाँ (Payable)</div>
+          <div class="stat-val red" id="totalPayable">रु. 0</div>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-top:8px;">
+        <div class="stat-box">
+          <div class="stat-label">पाउनुपर्ने पाकेको ब्याज</div>
+          <div class="stat-val green" id="totalAccruedIn">रु. 0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">तिर्नुपर्ने पाकेको ब्याज</div>
+          <div class="stat-val amber" id="totalAccruedOut">रु. 0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:12px;">
+      <button class="btn btn-green" onclick="openTxModal('income')">+ आम्दानी (Income)</button>
+      <button class="btn btn-red" onclick="openTxModal('expense')">- खर्च (Expense)</button>
+    </div>
+    <div class="grid-2" style="margin-bottom:12px;">
+      <button class="btn btn-primary" onclick="openLoanModal('given')">↗ सापटी / ब्याजमा दिएको</button>
+      <button class="btn btn-amber" onclick="openLoanModal('taken')">↙ सापटी / ब्याजमा लिएको</button>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong>खाताहरूको मौज्दात (Accounts)</strong>
+        <button class="btn btn-outline btn-sm" onclick="switchTab('accounts')">व्यवस्थापन</button>
+      </div>
+      <div id="homeAccountsList"></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong>पछिल्ला कारोबारहरू</strong>
+        <button class="btn btn-outline btn-sm" onclick="switchTab('tx')">सबै हेर्नुहोस्</button>
+      </div>
+      <div id="homeRecentTx"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: LEND/BORROW (लेनदेन तथा ब्याज खाता) -->
+  <div id="tab-loans" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>लेनदेन तथा ब्याज खाता (Persons)</strong>
+        <button class="btn btn-primary btn-sm" onclick="openPersonModal()">+ नयाँ व्यक्ति</button>
+      </div>
+      <div style="margin-top:10px;">
+        <label style="margin-top:0;">ब्याज हिसाब हेर्ने मिति (As of Date - वि.सं. / AD)</label>
+        <div id="asOfDatePicker"></div>
+      </div>
+    </div>
+    <div id="personsList"></div>
+  </div>
+
+  <!-- TAB 3: INCOME & EXPENSE -->
+  <div id="tab-tx" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong>आम्दानी / खर्च विवरण</strong>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-green btn-sm" onclick="openTxModal('income')">+ आम्दानी</button>
+          <button class="btn btn-red btn-sm" onclick="openTxModal('expense')">- खर्च</button>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div class="stat-box">
+          <div class="stat-label">कुल आम्दानी</div>
+          <div class="stat-val green" id="sumIncome">रु. 0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">कुल खर्च</div>
+          <div class="stat-val red" id="sumExpense">रु. 0</div>
+        </div>
+      </div>
+      <select id="txFilterType" onchange="renderAll()">
+        <option value="all">सबै कारोबार (आम्दानी + खर्च)</option>
+        <option value="income">आम्दानी मात्र</option>
+        <option value="expense">खर्च मात्र</option>
+      </select>
+    </div>
+    <div class="card" id="allTxList"></div>
+  </div>
+
+  <!-- TAB 4: ACCOUNTS (बैंक तथा नगद खाता) -->
+  <div id="tab-accounts" class="hidden">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>बैंक तथा नगद खाताहरू</strong>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-outline btn-sm" onclick="openTransferModal()">⇄ ट्रान्सफर</button>
+          <button class="btn btn-primary btn-sm" onclick="openAccountModal()">+ नयाँ खाता</button>
+        </div>
+      </div>
+    </div>
+    <div id="accountsDetailList"></div>
+  </div>
+
+  <!-- TAB 5: SETTINGS & BACKUP -->
+  <div id="tab-settings" class="hidden">
+    <div class="card">
+      <strong>सुरक्षा (PIN Lock)</strong>
+      <p style="font-size:12px;color:var(--muted);">एप खोल्दा ४-अङ्कको PIN माग्ने बनाउनुहोस्।</p>
+      <div class="grid-2">
+        <input type="password" id="newPinInput" maxlength="4" inputmode="numeric" placeholder="नयाँ ४-अङ्कको PIN">
+        <button class="btn btn-primary" onclick="savePin()">PIN सेभ / हटाउनुहोस्</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>डेटा ब्याकअप र Excel (CSV)</strong>
+      <p style="font-size:12px;color:var(--muted);">सबै डेटा तपाईंको फोनमै सुरक्षित छ। नियमित ब्याकअप डाउनलोड गर्नुहोस्।</p>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <button class="btn btn-green" onclick="exportCSV()">📊 Excel (CSV) डाउनलोड</button>
+        <button class="btn btn-primary" onclick="exportJSON()">💾 JSON ब्याकअप</button>
+      </div>
+      <label>JSON ब्याकअप फाइलबाट Restore गर्नुहोस्:</label>
+      <input type="file" accept=".json" onchange="importJSON(event)">
+    </div>
+
+    <div class="card">
+      <strong>नमुना डेटा / रिसेट</strong>
+      <div class="grid-2" style="margin-top:8px;">
+        <button class="btn btn-outline" onclick="loadSampleData()">नमुना डेटा राख्नुहोस्</button>
+        <button class="btn btn-red" onclick="resetAllData()">सबै डेटा मेटाउनुहोस्</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="nav">
+  <button class="nav-item active" id="nav-home" onclick="switchTab('home')"><span class="nav-icon">🏠</span>गृहपृष्ठ</button>
+  <button class="nav-item" id="nav-loans" onclick="switchTab('loans')"><span class="nav-icon">🤝</span>लेनदेन/ब्याज</button>
+  <button class="nav-item" id="nav-tx" onclick="switchTab('tx')"><span class="nav-icon">💸</span>आम्दानी/खर्च</button>
+  <button class="nav-item" id="nav-accounts" onclick="switchTab('accounts')"><span class="nav-icon">🏦</span>खाताहरू</button>
+  <button class="nav-item" id="nav-settings" onclick="switchTab('settings')"><span class="nav-icon">⚙️</span>सेटिङ</button>
+</div>
+
+<!-- MODAL CONTAINER -->
+<div id="modalBackdrop" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<script>
+/* =========================================================
+   1. NEPALI CALENDAR (BIKRAM SAMVAT 2080 - 2090) CONVERTER
+   ========================================================= */
+const BS_MONTHS = ["बैशाख","जेठ","असार","श्रावण","भदौ","असोज","कार्तिक","मंसिर","पुष","माघ","फाल्गुन","चैत"];
+// Days in each BS month from 2080 to 2090
+const BS_CALENDAR = {
+  2080: [31,32,31,32,31,30,30,30,29,29,30,30], // 2080-01-01 = 2023-04-14
+  2081: [31,32,31,32,31,30,30,30,29,30,29,31],
+  2082: [31,31,32,31,31,31,30,29,30,29,30,30],
+  2083: [31,31,32,31,31,31,30,29,30,29,30,30],
+  2084: [31,32,31,32,30,31,30,29,30,29,30,30],
+  2085: [31,32,31,32,31,30,30,30,29,29,30,31],
+  2086: [30,32,31,32,31,30,30,30,29,30,29,31],
+  2087: [31,31,32,31,31,31,30,30,29,30,30,30],
+  2088: [30,31,32,32,30,31,30,30,29,30,30,30],
+  2089: [30,32,31,32,31,30,30,30,29,30,30,30],
+  2090: [30,32,31,32,31,30,30,30,29,30,30,30]
+};
+const BS_EPOCH_AD = new Date(Date.UTC(2023, 3, 14)); // 2080-01-01 BS = 2023-04-14 AD
+
+function adToBs(adStr) {
+  if (!adStr) adStr = todayAd();
+  const parts = adStr.split('-').map(Number);
+  const target = new Date(Date.UTC(parts[0], parts[1]-1, parts[2]));
+  let diffDays = Math.floor((target - BS_EPOCH_AD) / 86400000);
+  if (diffDays < 0) return { y: 2080, m: 1, d: 1 };
+  for (let y = 2080; y <= 2090; y++) {
+    const months = BS_CALENDAR[y];
+    for (let m = 0; m < 12; m++) {
+      if (diffDays < months[m]) {
+        return { y, m: m + 1, d: diffDays + 1 };
+      }
+      diffDays -= months[m];
+    }
+  }
+  return { y: 2090, m: 12, d: 30 };
+}
+
+function bsToAd(y, m, d) {
+  let totalDays = 0;
+  for (let yr = 2080; yr < y; yr++) {
+    totalDays += BS_CALENDAR[yr].reduce((a,b) => a+b, 0);
+  }
+  for (let mo = 0; mo < m - 1; mo++) {
+    totalDays += BS_CALENDAR[y][mo];
+  }
+  totalDays += (d - 1);
+  const res = new Date(BS_EPOCH_AD.getTime() + totalDays * 86400000);
+  return res.toISOString().slice(0, 10);
+}
+
+function formatBs(adStr) {
+  const b = adToBs(adStr);
+  return `${b.y} ${BS_MONTHS[b.m - 1]} ${b.d}`;
+}
+
+function formatDualDate(adStr) {
+  return `वि.सं. ${formatBs(adStr)} (${adStr})`;
+}
+
+function todayAd() {
+  const now = new Date();
+  const offset = now.getTimezoneOffset() * 60000;
+  return new Date(now - offset).toISOString().slice(0, 10);
+}
+
+// Reusable Dual Date Picker (BS <-> AD Sync)
+function renderDualDatePicker(containerId, initialAd, onChangeCallbackName) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const ad = initialAd || todayAd();
+  const bs = adToBs(ad);
+  const maxDays = BS_CALENDAR[bs.y][bs.m - 1];
+
+  let yOpts = '';
+  for (let y = 2080; y <= 2090; y++) yOpts += `<option value="${y}" ${y===bs.y?'selected':''}>${y}</option>`;
+  let mOpts = '';
+  BS_MONTHS.forEach((name, idx) => mOpts += `<option value="${idx+1}" ${(idx+1)===bs.m?'selected':''}>${name}</option>`);
+  let dOpts = '';
+  for (let d = 1; d <= maxDays; d++) dOpts += `<option value="${d}" ${d===bs.d?'selected':''}>${d}</option>`;
+
+  el.innerHTML = `
+    <div class="bs-box">
+      <div class="bs-tag"><span>नेपाली मिति (वि.सं.)</span><span>AD मिति</span></div>
+      <div style="display:grid;grid-template-columns:1.1fr 1.2fr 0.8fr 1.4fr;gap:5px;">
+        <select id="${containerId}_bsy" onchange="syncFromBs('${containerId}','${onChangeCallbackName||''}')">${yOpts}</select>
+        <select id="${containerId}_bsm" onchange="syncFromBs('${containerId}','${onChangeCallbackName||''}')">${mOpts}</select>
+        <select id="${containerId}_bsd" onchange="syncFromBs('${containerId}','${onChangeCallbackName||''}')">${dOpts}</select>
+        <input type="date" id="${containerId}_ad" value="${ad}" onchange="syncFromAd('${containerId}','${onChangeCallbackName||''}')">
+      </div>
+    </div>
+  `;
+}
+
+function syncFromBs(id, cbName) {
+  const y = parseInt(document.getElementById(id + '_bsy').value);
+  const m = parseInt(document.getElementById(id + '_bsm').value);
+  const dSel = document.getElementById(id + '_bsd');
+  const maxDays = BS_CALENDAR[y][m - 1];
+  let d = Math.min(parseInt(dSel.value), maxDays);
+  let dOpts = '';
+  for (let i = 1; i <= maxDays; i++) dOpts += `<option value="${i}" ${i===d?'selected':''}>${i}</option>`;
+  dSel.innerHTML = dOpts;
+  const ad = bsToAd(y, m, d);
+  document.getElementById(id + '_ad').value = ad;
+  if (cbName && window[cbName]) window[cbName](ad);
+}
+
+function syncFromAd(id, cbName) {
+  const ad = document.getElementById(id + '_ad').value;
+  if (!ad) return;
+  renderDualDatePicker(id, ad, cbName);
+  if (cbName && window[cbName]) window[cbName](ad);
+}
+
+function getPickerAd(id) {
+  const el = document.getElementById(id + '_ad');
+  return el ? el.value : todayAd();
+}
+
+/* =========================================================
+   2. STATE & STORAGE
+   ========================================================= */
+const STORAGE_KEY = 'mero_khata_v3_bs';
+let state = {
+  currency: 'NPR',
+  dark: false,
+  pin: '',
+  asOfDate: todayAd(),
+  accounts: [
+    { id: 'acc_cash_npr', name: 'नगद (Cash)', currency: 'NPR', opening: 0 },
+    { id: 'acc_bank_npr', name: 'Everest / Kumari Bank', currency: 'NPR', opening: 0 },
+    { id: 'acc_cash_sar', name: 'Cash (SAR)', currency: 'SAR', opening: 0 },
+    { id: 'acc_bank_sar', name: 'Saudi Bank / urpay', currency: 'SAR', opening: 0 }
+  ],
+  transactions: [], // {id, type:'income'|'expense'|'transfer', amount, currency, accountId, toAccountId, category, note, date}
+  persons: [],      // {id, name, phone}
+  loans: []         // {id, personId, direction:'given'|'taken', currency, principal, isInterest, rate, rateType:'monthly'|'yearly', startDate, lastSettledDate, status:'active'|'closed', history:[]}
+};
+
+function loadState() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (raw) {
+    try { state = Object.assign(state, JSON.parse(raw)); } catch(e) {}
+  }
+  state.asOfDate = todayAd();
+  if (state.dark) document.body.classList.add('dark');
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  renderAll();
+}
+
+function fmtMoney(num, curr) {
+  const c = curr || state.currency;
+  const val = Number(num || 0).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  return c === 'NPR' ? `रु. ${val}` : `SAR ${val}`;
+}
+
+/* =========================================================
+   3. ACCOUNT BALANCE & INTEREST ENGINE
+   ========================================================= */
+function getAccountBalance(accId) {
+  const acc = state.accounts.find(a => a.id === accId);
+  if (!acc) return 0;
+  let bal = Number(acc.opening || 0);
+
+  // Income, Expense, Transfer
+  state.transactions.forEach(t => {
+    if (t.type === 'income' && t.accountId === accId) bal += Number(t.amount);
+    if (t.type === 'expense' && t.accountId === accId) bal -= Number(t.amount);
+    if (t.type === 'transfer') {
+      if (t.accountId === accId) bal -= Number(t.amount);
+      if (t.toAccountId === accId) bal += Number(t.amount);
+    }
+  });
+
+  // Loans & Repayments impact on accounts
+  state.loans.forEach(l => {
+    l.history.forEach(h => {
+      if (!h.accountId || h.accountId !== accId) return;
+      const amt = Number(h.amount || 0);
+      if (h.action === 'disburse') {
+        if (l.direction === 'given') bal -= amt; // Gave money out
+        else bal += amt; // Received borrowed money
+      } else if (h.action === 'payment') {
+        if (l.direction === 'given') bal += amt; // Received back
+        else bal -= amt; // Paid back
+      }
+    });
+  });
+
+  return bal;
+}
+
+function calcLoanInterest(loan, asOfAd) {
+  if (!loan.isInterest || loan.principal <= 0) {
+    return { days: 0, interest: 0, total: Number(loan.principal) };
+  }
+  const fromStr = loan.lastSettledDate || loan.startDate;
+  const d1 = new Date(fromStr);
+  const d2 = new Date(asOfAd || state.asOfDate);
+  const days = Math.max(0, Math.floor((d2 - d1) / 86400000));
+  const rate = Number(loan.rate || 0);
+  let interest = 0;
+  if (loan.rateType === 'monthly') {
+    // Monthly rate (e.g., 2% per month = 2/100 per 30 days)
+    interest = Number(loan.principal) * (rate / 100) * (days / 30);
+  } else {
+    // Yearly rate (e.g., 12% per year = 12/100 per 365 days)
+    interest = Number(loan.principal) * (rate / 100) * (days / 365);
+  }
+  interest = Math.round(interest * 100) / 100;
+  return { days, interest, total: Math.round((Number(loan.principal) + interest) * 100) / 100 };
+}
+
+/* =========================================================
+   4. RENDER UI
+   ========================================================= */
+function renderAll() {
+  document.getElementById('todayBsDisplay').innerText = `आज: वि.सं. ${formatBs(todayAd())} (${todayAd()})`;
+  document.getElementById('currencyBtn').innerText = state.currency === 'NPR' ? 'NPR (रु.)' : 'SAR';
+  document.getElementById('activeCurrTag').innerText = state.currency;
+
+  const curAccs = state.accounts.filter(a => a.currency === state.currency);
+  let totalBal = 0;
+  curAccs.forEach(a => totalBal += getAccountBalance(a.id));
+  document.getElementById('totalBalance').innerText = fmtMoney(totalBal);
+
+  // Loans summary
+  let recP = 0, payP = 0, recI = 0, payI = 0;
+  state.loans.filter(l => l.currency === state.currency && l.principal > 0).forEach(l => {
+    const calc = calcLoanInterest(l, state.asOfDate);
+    if (l.direction === 'given') { recP += Number(l.principal); recI += calc.interest; }
+    else { payP += Number(l.principal); payI += calc.interest; }
+  });
+  document.getElementById('totalReceivable').innerText = fmtMoney(recP);
+  document.getElementById('totalPayable').innerText = fmtMoney(payP);
+  document.getElementById('totalAccruedIn').innerText = fmtMoney(recI);
+  document.getElementById('totalAccruedOut').innerText = fmtMoney(payI);
+
+  // Home accounts
+  document.getElementById('homeAccountsList').innerHTML = curAccs.map(a => `
+    <div class="list-item">
+      <div><strong>${a.name}</strong></div>
+      <div style="font-weight:700;">${fmtMoney(getAccountBalance(a.id))}</div>
+    </div>
+  `).join('') || '<p style="color:var(--muted);font-size:13px;">कुनै खाता छैन।</p>';
+
+  // Home recent transactions
+  const curTx = state.transactions.filter(t => t.currency === state.currency).slice().reverse();
+  document.getElementById('homeRecentTx').innerHTML = curTx.slice(0, 5).map(renderTxRow).join('') || '<p style="color:var(--muted);font-size:13px;">कुनै कारोबार छैन।</p>';
+
+  // Income/Expense tab
+  let sumIn = 0, sumEx = 0;
+  curTx.forEach(t => {
+    if (t.type === 'income') sumIn += Number(t.amount);
+    if (t.type === 'expense') sumEx += Number(t.amount);
+  });
+  document.getElementById('sumIncome').innerText = fmtMoney(sumIn);
+  document.getElementById('sumExpense').innerText = fmtMoney(sumEx);
+  const filter = document.getElementById('txFilterType').value;
+  const filteredTx = curTx.filter(t => filter === 'all' ? true : t.type === filter);
+  document.getElementById('allTxList').innerHTML = filteredTx.map(renderTxRow).join('') || '<p style="color:var(--muted);font-size:13px;">कुनै रेकर्ड छैन।</p>';
+
+  // Accounts tab
+  document.getElementById('accountsDetailList').innerHTML = curAccs.map(a => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <strong>${a.name}</strong>
+          <div style="font-size:11px;color:var(--muted);">सुरुवाती मौज्दात: ${fmtMoney(a.opening)}</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="stat-val">${fmtMoney(getAccountBalance(a.id))}</div>
+          <button class="btn btn-outline btn-sm" style="margin-top:4px;" onclick="deleteAccount('${a.id}')">हटाउनुहोस्</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // Persons & Loans tab
+  renderPersonsTab();
+}
+
+function renderTxRow(t) {
+  const acc = state.accounts.find(a => a.id === t.accountId);
+  const accName = acc ? acc.name : '';
+  const isIn = t.type === 'income';
+  const isTr = t.type === 'transfer';
+  const sign = isTr ? '⇄' : (isIn ? '+' : '-');
+  const cls = isTr ? 'amber' : (isIn ? 'green' : 'red');
+  return `
+    <div class="list-item">
+      <div>
+        <strong>${t.category || (isTr ? 'खाता ट्रान्सफर' : 'कारोबार')}</strong>
+        <div style="font-size:11px;color:var(--muted);">${formatDualDate(t.date)} • ${accName}</div>
+        ${t.note ? `<div style="font-size:12px;">${t.note}</div>` : ''}
+      </div>
+      <div style="text-align:right;">
+        <div class="${cls}" style="font-weight:700;">${sign} ${fmtMoney(t.amount, t.currency)}</div>
+        <button class="btn btn-outline btn-sm" style="padding:2px 6px;font-size:10px;margin-top:3px;" onclick="deleteTx('${t.id}')">मेटाउनुहोस्</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderPersonsTab() {
+  const container = document.getElementById('personsList');
+  if (state.persons.length === 0) {
+    container.innerHTML = `<div class="card"><p style="color:var(--muted);font-size:13px;">कुनै व्यक्ति थपिएको छैन। "+ नयाँ व्यक्ति" थिचेर नाम र फोन नम्बर थप्नुहोस्।</p></div>`;
+    return;
+  }
+  container.innerHTML = state.persons.map(p => {
+    const pLoans = state.loans.filter(l => l.personId === p.id && l.currency === state.currency);
+    let loanHtml = pLoans.map(l => {
+      const calc = calcLoanInterest(l, state.asOfDate);
+      const isGiven = l.direction === 'given';
+      const rateTxt = l.isInterest ? `${l.rate}% ${l.rateType === 'monthly' ? 'मासिक' : 'वार्षिक'}` : 'बिना ब्याज (सापटी)';
+      return `
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="badge ${isGiven ? 'badge-green' : 'badge-red'}">${isGiven ? 'दिएको (पाउनुपर्ने)' : 'लिएको (तिर्नुपर्ने)'}</span>
+            <span style="font-size:11px;font-weight:600;">${rateTxt}</span>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px;">
+            ब्याज चल्ने मिति: ${formatDualDate(l.lastSettledDate || l.startDate)} (${calc.days} दिन)
+          </div>
+          <div class="grid-3" style="margin-top:6px;">
+            <div><span class="stat-label">बाँकी सावाँ</span><div style="font-weight:700;">${fmtMoney(l.principal)}</div></div>
+            <div><span class="stat-label">पाकेको ब्याज</span><div class="amber" style="font-weight:700;">${fmtMoney(calc.interest)}</div></div>
+            <div><span class="stat-label">जम्मा रकम</span><div class="${isGiven?'green':'red'}" style="font-weight:700;">${fmtMoney(calc.total)}</div></div>
+          </div>
+          ${l.principal > 0 ? `
+          <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="openSettleModal('${l.id}')">ब्याज / सावाँ भुक्तानी</button>
+            ${l.isInterest && calc.interest > 0 ? `<button class="btn btn-amber btn-sm" onclick="openCapitalizeModal('${l.id}')">ब्याज सावाँमा जोड्ने</button>` : ''}
+            <button class="btn btn-outline btn-sm" onclick="openHistoryModal('${l.id}')">इतिहास (${l.history.length})</button>
+          </div>` : `<div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center;"><span class="badge badge-green">चुक्ता भइसकेको</span><button class="btn btn-outline btn-sm" onclick="openHistoryModal('${l.id}')">इतिहास</button></div>`}
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <strong style="font-size:16px;">${p.name}</strong>
+            <div style="font-size:12px;color:var(--muted);">📞 ${p.phone || 'नम्बर छैन'}</div>
+          </div>
+          <div style="display:flex;gap:5px;">
+            <button class="btn btn-green btn-sm" onclick="openLoanModal('given','${p.id}')">+ दिनुहोस्</button>
+            <button class="btn btn-amber btn-sm" onclick="openLoanModal('taken','${p.id}')">+ लिनुहोस्</button>
+          </div>
+        </div>
+        ${loanHtml || '<div style="font-size:12px;color:var(--muted);margin-top:6px;">यो मुद्रामा कुनै लेनदेन छैन।</div>'}
+      </div>
+    `;
+  }).join('');
+}
+
+/* =========================================================
+   5. MODALS & ACTIONS
+   ========================================================= */
+function openModal(html) {
+  document.getElementById('modalContent').innerHTML = html;
+  document.getElementById('modalBackdrop').classList.remove('hidden');
+}
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.add('hidden');
+}
+
+function accountOptionsHtml(curr) {
+  return state.accounts.filter(a => a.currency === (curr || state.currency))
+    .map(a => `<option value="${a.id}">${a.name} (${fmtMoney(getAccountBalance(a.id), a.currency)})</option>`).join('');
+}
+
+// 5.1 Income / Expense Modal
+function openTxModal(type) {
+  const isIn = type === 'income';
+  const cats = isIn ? ['तलब (Salary)','व्यापार/बिक्री','बोनस','ब्याज आम्दानी','अन्य आम्दानी'] : ['खाना/किराना','यातायात/इन्धन','घरभाडा/बिल','स्वास्थ्य/औषधि','किनमेल','परिवार खर्च','अन्य खर्च'];
+  openModal(`
+    <div class="modal-header">
+      <h3>${isIn ? 'नयाँ आम्दानी (Income)' : 'नयाँ खर्च (Expense)'}</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <label>मिति (नेपाली वि.सं. वा AD छान्नुहोस्)</label>
+    <div id="txDatePicker"></div>
+    <label>रकम (${state.currency})</label>
+    <input type="number" id="txAmount" inputmode="decimal" placeholder="0.00">
+    <label>${isIn ? 'कुन खातामा रकम आयो?' : 'कुन खाताबाट खर्च भयो?'}</label>
+    <select id="txAccount">${accountOptionsHtml()}</select>
+    <label>शीर्षक / Category</label>
+    <select id="txCategory">${cats.map(c=>`<option>${c}</option>`).join('')}</select>
+    <label>कैफियत (Note)</label>
+    <input type="text" id="txNote" placeholder="विवरण लेख्नुहोस्...">
+    <button class="btn ${isIn?'btn-green':'btn-red'} btn-block" style="margin-top:14px;" onclick="saveTx('${type}')">सुरक्षित गर्नुहोस्</button>
+  `);
+  renderDualDatePicker('txDatePicker', todayAd());
+}
+
+function saveTx(type) {
+  const amount = parseFloat(document.getElementById('txAmount').value);
+  if (!amount || amount <= 0) return alert('कृपया सही रकम हाल्नुहोस्।');
+  state.transactions.push({
+    id: 'tx_' + Date.now(),
+    type,
+    amount,
+    currency: state.currency,
+    accountId: document.getElementById('txAccount').value,
+    category: document.getElementById('txCategory').value,
+    note: document.getElementById('txNote').value.trim(),
+    date: getPickerAd('txDatePicker')
+  });
+  closeModal();
+  saveState();
+}
+
+function deleteTx(id) {
+  if (!confirm('यो कारोबार मेटाउने हो? खाताको मौज्दात स्वतः समायोजन हुनेछ।')) return;
+  state.transactions = state.transactions.filter(t => t.id !== id);
+  saveState();
+}
+
+// 5.2 Account & Transfer Modals
+function openAccountModal() {
+  openModal(`
+    <div class="modal-header">
+      <h3>नयाँ बैंक / नगद खाता थप्नुहोस्</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <label>खाताको नाम (जस्तै: Nabil Bank, eSewa, Cash)</label>
+    <input type="text" id="accName" placeholder="खाताको नाम">
+    <label>मुद्रा (Currency)</label>
+    <select id="accCurr">
+      <option value="NPR" ${state.currency==='NPR'?'selected':''}>NPR (रु.)</option>
+      <option value="SAR" ${state.currency==='SAR'?'selected':''}>SAR</option>
+    </select>
+    <label>हालको मौज्दात (Opening Balance)</label>
+    <input type="number" id="accOpen" inputmode="decimal" value="0">
+    <button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="saveAccount()">खाता थप्नुहोस्</button>
+  `);
+}
+
+function saveAccount() {
+  const name = document.getElementById('accName').value.trim();
+  if (!name) return alert('खाताको नाम लेख्नुहोस्।');
+  state.accounts.push({
+    id: 'acc_' + Date.now(),
+    name,
+    currency: document.getElementById('accCurr').value,
+    opening: parseFloat(document.getElementById('accOpen').value) || 0
+  });
+  closeModal();
+  saveState();
+}
+
+function deleteAccount(id) {
+  if (!confirm('यो खाता हटाउने हो?')) return;
+  state.accounts = state.accounts.filter(a => a.id !== id);
+  saveState();
+}
+
+function openTransferModal() {
+  openModal(`
+    <div class="modal-header">
+      <h3>खाता ट्रान्सफर (Bank ↔ Cash)</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <label>मिति (वि.सं. / AD)</label>
+    <div id="trDatePicker"></div>
+    <label>कुन खाताबाट झिक्ने (From)</label>
+    <select id="trFrom">${accountOptionsHtml()}</select>
+    <label>कुन खातामा जम्मा गर्ने (To)</label>
+    <select id="trTo">${accountOptionsHtml()}</select>
+    <label>रकम (${state.currency})</label>
+    <input type="number" id="trAmount" inputmode="decimal" placeholder="0.00">
+    <label>कैफियत</label>
+    <input type="text" id="trNote" placeholder="जस्तै: ATM बाट नगद झिकेको">
+    <button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="saveTransfer()">ट्रान्सफर गर्नुहोस्</button>
+  `);
+  renderDualDatePicker('trDatePicker', todayAd());
+}
+
+function saveTransfer() {
+  const from = document.getElementById('trFrom').value;
+  const to = document.getElementById('trTo').value;
+  const amount = parseFloat(document.getElementById('trAmount').value);
+  if (from === to) return alert('एउटै खातामा ट्रान्सफर गर्न मिल्दैन।');
+  if (!amount || amount <= 0) return alert('सही रकम हाल्नुहोस्।');
+  state.transactions.push({
+    id: 'tx_' + Date.now(),
+    type: 'transfer',
+    amount,
+    currency: state.currency,
+    accountId: from,
+    toAccountId: to,
+    category: 'खाता ट्रान्सफर',
+    note: document.getElementById('trNote').value.trim(),
+    date: getPickerAd('trDatePicker')
+  });
+  closeModal();
+  saveState();
+}
+
+// 5.3 Person Modal + Contact Picker / VCF Import
+function openPersonModal() {
+  openModal(`
+    <div class="modal-header">
+      <h3>नयाँ व्यक्ति थप्नुहोस्</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:10px;">
+      <button class="btn btn-outline btn-sm" style="flex:1;" onclick="pickPhoneContact()">📱 Phone Contacts बाट</button>
+      <label class="btn btn-outline btn-sm" style="flex:1;margin:0;cursor:pointer;">
+        📇 .vcf फाइलबाट
+        <input type="file" accept=".vcf,text/vcard" style="display:none;" onchange="importVcf(event)">
+      </label>
+    </div>
+    <label>पूरा नाम</label>
+    <input type="text" id="personName" placeholder="व्यक्तिको नाम">
+    <label>फोन नम्बर</label>
+    <input type="tel" id="personPhone" placeholder="98XXXXXXXX">
+    <button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="savePerson()">सुरक्षित गर्नुहोस्</button>
+  `);
+}
+
+async function pickPhoneContact() {
+  if ('contacts' in navigator && 'select' in navigator.contacts) {
+    try {
+      const contacts = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+      if (contacts.length > 0) {
+        if (contacts[0].name?.[0]) document.getElementById('personName').value = contacts[0].name[0];
+        if (contacts[0].tel?.[0]) document.getElementById('personPhone').value = contacts[0].tel[0];
+      }
+    } catch (e) { alert('Contacts छान्न सकिएन।'); }
+  } else {
+    alert('तपाईंको iPhone Safari मा सिधै Contact Picker उपलब्ध नभएमा Contacts एपबाट व्यक्ति खोली "Share Contact" -> "Save to Files" गरी ".vcf फाइलबाट" बटन थिच्नुहोस्।');
+  }
+}
+
+function importVcf(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const txt = e.target.result;
+    const fnMatch = txt.match(/FN:(.*)/i);
+    const telMatch = txt.match(/TEL[^:]*:(.*)/i);
+    if (fnMatch) document.getElementById('personName').value = fnMatch[1].trim();
+    if (telMatch) document.getElementById('personPhone').value = telMatch[1].trim();
+  };
+  reader.readAsText(file);
+}
+
+function savePerson() {
+  const name = document.getElementById('personName').value.trim();
+  if (!name) return alert('नाम लेख्नुहोस्।');
+  state.persons.push({
+    id: 'per_' + Date.now(),
+    name,
+    phone: document.getElementById('personPhone').value.trim()
+  });
+  closeModal();
+  saveState();
+}
+
+// 5.4 Loan (Lend / Borrow with Optional Interest) Modal
+function openLoanModal(direction, preselectedPersonId) {
+  if (state.persons.length === 0) {
+    alert('पहिले लेनदेन गर्ने व्यक्तिको नाम थप्नुहोस्।');
+    return openPersonModal();
+  }
+  const isGiven = direction === 'given';
+  const personOpts = state.persons.map(p => `<option value="${p.id}" ${p.id===preselectedPersonId?'selected':''}>${p.name}</option>`).join('');
+  openModal(`
+    <div class="modal-header">
+      <h3>${isGiven ? 'रकम दिएको (सापटी / ब्याजमा)' : 'रकम लिएको (सापटी / ब्याजमा)'}</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <label>व्यक्ति छान्नुहोस्</label>
+    <select id="loanPerson">${personOpts}</select>
+    <label>कारोबार मिति (वि.सं. / AD)</label>
+    <div id="loanDatePicker"></div>
+    <label>सावाँ रकम (${state.currency})</label>
+    <input type="number" id="loanPrincipal" inputmode="decimal" placeholder="0.00">
+    <label>${isGiven ? 'कुन बैंक / नगद खाताबाट दिएको?' : 'कुन बैंक / नगद खातामा प्राप्त भयो?'}</label>
+    <select id="loanAccount">${accountOptionsHtml()}</select>
+    <label>ब्याजको अवस्था</label>
+    <select id="loanIsInterest" onchange="document.getElementById('interestFields').classList.toggle('hidden', this.value==='no')">
+      <option value="no">बिना ब्याज (सापटी मात्र)</option>
+      <option value="yes">ब्याजमा (Interest लाग्ने)</option>
+    </select>
+    <div id="interestFields" class="hidden">
+      <div class="grid-2">
+        <div>
+          <label>ब्याज दर (%)</label>
+          <input type="number" id="loanRate" inputmode="decimal" placeholder="जस्तै: 2 वा 12">
+        </div>
+        <div>
+          <label>ब्याज अवधि</label>
+          <select id="loanRateType">
+            <option value="monthly">मासिक % (सयकडा दर)</option>
+            <option value="yearly">वार्षिक % (Yearly)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <label>कैफियत / शर्त</label>
+    <input type="text" id="loanNote" placeholder="विवरण लेख्नुहोस्...">
+    <button class="btn ${isGiven?'btn-primary':'btn-amber'} btn-block" style="margin-top:14px;" onclick="saveLoan('${direction}')">सुरक्षित गर्नुहोस्</button>
+  `);
+  renderDualDatePicker('loanDatePicker', todayAd());
+}
+
+function saveLoan(direction) {
+  const principal = parseFloat(document.getElementById('loanPrincipal').value);
+  if (!principal || principal <= 0) return alert('सही सावाँ रकम हाल्नुहोस्।');
+  const startDate = getPickerAd('loanDatePicker');
+  const accountId = document.getElementById('loanAccount').value;
+  const isInterest = document.getElementById('loanIsInterest').value === 'yes';
+  const rate = isInterest ? (parseFloat(document.getElementById('loanRate').value) || 0) : 0;
+  const rateType = document.getElementById('loanRateType').value;
+  const note = document.getElementById('loanNote').value.trim();
+
+  state.loans.push({
+    id: 'loan_' + Date.now(),
+    personId: document.getElementById('loanPerson').value,
+    direction,
+    currency: state.currency,
+    principal,
+    isInterest,
+    rate,
+    rateType,
+    startDate,
+    lastSettledDate: startDate,
+    history: [{
+      action: 'disburse',
+      date: startDate,
+      amount: principal,
+      principalPaid: 0,
+      interestPaid: 0,
+      accountId,
+      note: note || (direction === 'given' ? 'रकम दिएको' : 'रकम लिएको')
+    }]
+  });
+  closeModal();
+  saveState();
+}
+
+// 5.5 Settle Interest / Principal Payment Modal
+function openSettleModal(loanId) {
+  const loan = state.loans.find(l => l.id === loanId);
+  if (!loan) return;
+  const calc = calcLoanInterest(loan, todayAd());
+  const isGiven = loan.direction === 'given';
+  openModal(`
+    <div class="modal-header">
+      <h3>ब्याज / सावाँ भुक्तानी रेकर्ड</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <div class="stat-box" style="margin-top:10px;">
+      <div style="font-size:12px;">हालको बाँकी सावाँ: <strong>${fmtMoney(loan.principal, loan.currency)}</strong></div>
+      <div style="font-size:12px;">आजसम्मको पाकेको ब्याज: <strong class="amber">${fmtMoney(calc.interest, loan.currency)}</strong> (${calc.days} दिन)</div>
+    </div>
+    <label>भुक्तानी मिति (Transaction Date - वि.सं. / AD)</label>
+    <div id="payDatePicker"></div>
+    <label>ब्याज तिरेको रकम (${loan.currency})</label>
+    <input type="number" id="payInterestAmt" inputmode="decimal" value="${calc.interest}">
+    <label>कहिलेसम्मको ब्याज चुक्ता भयो? (Interest Paid Upto - वि.सं. / AD)</label>
+    <div id="uptoDatePicker"></div>
+    <label>सावाँ फिर्ता / घटाएको रकम (${loan.currency})</label>
+    <input type="number" id="payPrincipalAmt" inputmode="decimal" value="0">
+    <label>${isGiven ? 'कुन खातामा रकम जम्मा भयो?' : 'कुन खाताबाट भुक्तानी गरियो?'}</label>
+    <select id="payAccount">${accountOptionsHtml(loan.currency)}</select>
+    <label>कैफियत</label>
+    <input type="text" id="payNote" placeholder="जस्तै: असोज मसान्तसम्मको ब्याज बुझाएको">
+    <button class="btn btn-green btn-block" style="margin-top:14px;" onclick="saveSettlement('${loan.id}')">भुक्तानी सुरक्षित गर्नुहोस्</button>
+  `);
+  renderDualDatePicker('payDatePicker', todayAd());
+  renderDualDatePicker('uptoDatePicker', todayAd());
+}
+
+function saveSettlement(loanId) {
+  const loan = state.loans.find(l => l.id === loanId);
+  if (!loan) return;
+  const payDate = getPickerAd('payDatePicker');
+  const uptoDate = getPickerAd('uptoDatePicker');
+  const intPaid = parseFloat(document.getElementById('payInterestAmt').value) || 0;
+  const priPaid = parseFloat(document.getElementById('payPrincipalAmt').value) || 0;
+  const totalPaid = intPaid + priPaid;
+  if (totalPaid <= 0) return alert('कम्तिमा ब्याज वा सावाँ रकम हाल्नुहोस्।');
+  if (priPaid > loan.principal) return alert('सावाँ तिरेको रकम बाँकी सावाँभन्दा बढी हुन सक्दैन।');
+
+  loan.principal = Math.round((loan.principal - priPaid) * 100) / 100;
+  if (intPaid > 0) {
+    loan.lastSettledDate = uptoDate;
+  }
+  loan.history.push({
+    action: 'payment',
+    date: payDate,
+    uptoDate: intPaid > 0 ? uptoDate : null,
+    amount: totalPaid,
+    interestPaid: intPaid,
+    principalPaid: priPaid,
+    accountId: document.getElementById('payAccount').value,
+    note: document.getElementById('payNote').value.trim() || 'ब्याज/सावाँ भुक्तानी'
+  });
+  closeModal();
+  saveState();
+}
+
+// 5.6 Capitalize Interest into Principal (ब्याज सावाँमा जोड्ने / भकारी हाल्ने)
+function openCapitalizeModal(loanId) {
+  const loan = state.loans.find(l => l.id === loanId);
+  if (!loan) return;
+  const calc = calcLoanInterest(loan, todayAd());
+  openModal(`
+    <div class="modal-header">
+      <h3>ब्याज हिसाब गरी सावाँमा जोड्ने</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);">नगद नलिई/नदिई पाकेको ब्याजलाई सावाँमा जोडेर नयाँ सावाँ कायम गर्न यो विकल्प प्रयोग गर्नुहोस्।</p>
+    <label>कुन मितिसम्मको ब्याज सावाँमा जोड्ने? (वि.सं. / AD)</label>
+    <div id="capDatePicker"></div>
+    <div class="stat-box" style="margin-top:10px;" id="capPreviewBox"></div>
+    <label>जोडिने ब्याज रकम (${loan.currency})</label>
+    <input type="number" id="capInterestAmt" inputmode="decimal" value="${calc.interest}">
+    <button class="btn btn-amber btn-block" style="margin-top:14px;" onclick="saveCapitalize('${loan.id}')">ब्याज सावाँमा जोड्नुहोस्</button>
+  `);
+  window.onCapDateChange = function(ad) {
+    const c = calcLoanInterest(loan, ad);
+    document.getElementById('capInterestAmt').value = c.interest;
+    document.getElementById('capPreviewBox').innerHTML = `हालको सावाँ: <strong>${fmtMoney(loan.principal)}</strong> + पाकेको ब्याज (${c.days} दिन): <strong class="amber">${fmtMoney(c.interest)}</strong> = नयाँ सावाँ: <strong>${fmtMoney(c.total)}</strong>`;
+  };
+  renderDualDatePicker('capDatePicker', todayAd(), 'onCapDateChange');
+  window.onCapDateChange(todayAd());
+}
+
+function saveCapitalize(loanId) {
+  const loan = state.loans.find(l => l.id === loanId);
+  if (!loan) return;
+  const capDate = getPickerAd('capDatePicker');
+  const capAmt = parseFloat(document.getElementById('capInterestAmt').value) || 0;
+  if (capAmt <= 0) return alert('जोडिने ब्याज रकम ० भन्दा बढी हुनुपर्छ।');
+
+  const oldPrincipal = loan.principal;
+  loan.principal = Math.round((loan.principal + capAmt) * 100) / 100;
+  loan.lastSettledDate = capDate;
+  loan.history.push({
+    action: 'capitalize',
+    date: capDate,
+    amount: capAmt,
+    note: `ब्याज ${fmtMoney(capAmt, loan.currency)} सावाँ (${fmtMoney(oldPrincipal, loan.currency)}) मा जोडी नयाँ सावाँ ${fmtMoney(loan.principal, loan.currency)} कायम`
+  });
+  closeModal();
+  saveState();
+}
+
+function openHistoryModal(loanId) {
+  const loan = state.loans.find(l => l.id === loanId);
+  if (!loan) return;
+  const rows = loan.history.slice().reverse().map(h => {
+    const acc = state.accounts.find(a => a.id === h.accountId);
+    return `
+      <div class="list-item">
+        <div>
+          <strong>${h.note}</strong>
+          <div style="font-size:11px;color:var(--muted);">मिति: ${formatDualDate(h.date)}</div>
+          ${h.uptoDate ? `<div style="font-size:11px;color:var(--green);">ब्याज चुक्ता मिति: ${formatDualDate(h.uptoDate)}</div>` : ''}
+          ${acc ? `<div style="font-size:11px;color:var(--muted);">खाता: ${acc.name}</div>` : ''}
+        </div>
+        <div style="font-weight:700;">${fmtMoney(h.amount, loan.currency)}</div>
+      </div>
+    `;
+  }).join('');
+  openModal(`
+    <div class="modal-header">
+      <h3>कारोबार र ब्याज इतिहास</h3>
+      <button class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
+    </div>
+    <div style="margin-top:8px;">${rows}</div>
+  `);
+}
+
+/* =========================================================
+   6. NAVIGATION, PIN, EXPORT & SAMPLE DATA
+   ========================================================= */
+function switchTab(tab) {
+  ['home','loans','tx','accounts','settings'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+    document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+  });
+  if (tab === 'loans') {
+    window.onAsOfChange = function(ad) { state.asOfDate = ad; renderPersonsTab(); };
+    renderDualDatePicker('asOfDatePicker', state.asOfDate, 'onAsOfChange');
+  }
+  renderAll();
+}
+
+function toggleCurrency() {
+  state.currency = state.currency === 'NPR' ? 'SAR' : 'NPR';
+  saveState();
+}
+
+function toggleDark() {
+  state.dark = !state.dark;
+  document.body.classList.toggle('dark', state.dark);
+  saveState();
+}
+
+// PIN logic
+let enteredPin = '';
+function checkPinOnStart() {
+  if (state.pin && state.pin.length === 4) {
+    document.getElementById('pinScreen').classList.remove('hidden');
+  }
+}
+function pressPin(num) {
+  if (enteredPin.length >= 4) return;
+  enteredPin += num;
+  updatePinDots();
+  if (enteredPin.length === 4) {
+    if (enteredPin === state.pin) {
+      document.getElementById('pinScreen').classList.add('hidden');
+      enteredPin = '';
+    } else {
+      alert('गलत PIN! फेरि प्रयास गर्नुहोस्।');
+      enteredPin = '';
+      updatePinDots();
+    }
+  }
+}
+function delPin() { enteredPin = enteredPin.slice(0, -1); updatePinDots(); }
+function clearPin() { enteredPin = ''; updatePinDots(); }
+function updatePinDots() {
+  document.querySelectorAll('#pinDots .pin-dot').forEach((d, i) => d.classList.toggle('filled', i < enteredPin.length));
+}
+function savePin() {
+  const val = document.getElementById('newPinInput').value.trim();
+  if (val === '') {
+    state.pin = '';
+    saveState();
+    return alert('PIN लक हटाइयो।');
+  }
+  if (!/^\d{4}$/.test(val)) return alert('ठीक ४-अङ्कको नम्बर हाल्नुहोस्।');
+  state.pin = val;
+  document.getElementById('newPinInput').value = '';
+  saveState();
+  alert('४-अङ्कको PIN सुरक्षित गरियो।');
+}
+
+function exportCSV() {
+  let csv = '\uFEFFType,BS Date,AD Date,Category/Person,Amount,Currency,Account,Note\n';
+  state.transactions.forEach(t => {
+    const acc = state.accounts.find(a => a.id === t.accountId)?.name || '';
+    csv += `"${t.type}","${formatBs(t.date)}","${t.date}","${t.category}","${t.amount}","${t.currency}","${acc}","${(t.note||'').replace(/"/g,'""')}"\n`;
+  });
+  state.loans.forEach(l => {
+    const p = state.persons.find(x => x.id === l.personId)?.name || '';
+    csv += `"Loan-${l.direction}","${formatBs(l.startDate)}","${l.startDate}","${p}","${l.principal}","${l.currency}","","Rate: ${l.rate}% ${l.rateType}"\n`;
+  });
+  downloadFile(csv, `mero_khata_${todayAd()}.csv`, 'text/csv;charset=utf-8;');
+}
+
+function exportJSON() {
+  downloadFile(JSON.stringify(state, null, 2), `mero_khata_backup_${todayAd()}.json`, 'application/json');
+}
+
+function importJSON(ev) {
+  const file = ev.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+      state = Object.assign(state, data);
+      saveState();
+      alert('डेटा सफलतापूर्वक Restore भयो!');
+    } catch (err) { alert('फाइल मिलेन।'); }
+  };
+  reader.readAsText(file);
+}
+
+function downloadFile(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+function loadSampleData() {
+  if (!confirm('नमुना डेटा लोड गर्ने हो?')) return;
+  state.accounts = [
+    { id: 'acc_cash_npr', name: 'नगद (Cash)', currency: 'NPR', opening: 25000 },
+    { id: 'acc_bank_npr', name: 'Everest Bank Damak', currency: 'NPR', opening: 150000 },
+    { id: 'acc_cash_sar', name: 'Cash (SAR)', currency: 'SAR', opening: 1200 },
+    { id: 'acc_bank_sar', name: 'Saudi Bank / urpay', currency: 'SAR', opening: 4500 }
+  ];
+  state.persons = [{ id: 'per_1', name: 'रामबहादुर थापा', phone: '9842012345' }];
+  state.loans = [{
+    id: 'loan_1', personId: 'per_1', direction: 'given', currency: 'NPR',
+    principal: 50000, isInterest: true, rate: 2, rateType: 'monthly',
+    startDate: '2026-09-17', lastSettledDate: '2026-09-17',
+    history: [{ action: 'disburse', date: '2026-09-17', amount: 50000, accountId: 'acc_bank_npr', note: 'सयकडा २ रुपैयाँ मासिक ब्याजमा दिएको' }]
+  }];
+  state.transactions = [
+    { id: 'tx_1', type: 'income', amount: 85000, currency: 'NPR', accountId: 'acc_bank_npr', category: 'रेमिट्यान्स / तलब', note: 'मासिक बचत', date: todayAd() },
+    { id: 'tx_2', type: 'expense', amount: 4500, currency: 'NPR', accountId: 'acc_cash_npr', category: 'खाना/किराना', note: 'घर खर्च', date: todayAd() }
+  ];
+  saveState();
+}
+
+function resetAllData() {
+  if (!confirm('के तपाईं सबै डेटा सधैंका लागि मेटाउन चाहनुहुन्छ?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+loadState();
+checkPinOnStart();
+renderAll();
+</script>
+</body>
+</html>
