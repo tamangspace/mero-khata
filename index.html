@@ -7,6 +7,11 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="मेरो खाता">
 <title>मेरो खाता - Personal Ledger & Interest App</title>
+
+<!-- Custom SVG App Icon for iPhone Home Screen (Add to Home Screen) -->
+<link rel="apple-touch-icon" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231e3a8a'/%3E%3Cstop offset='100%25' stop-color='%230ea5e9'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Crect x='96' y='104' width='320' height='304' rx='36' fill='%23ffffff' fill-opacity='0.14' stroke='%23fbbf24' stroke-width='10'/%3E%3Cpath d='M148 332V180l108 92 108-92v152' fill='none' stroke='%23ffffff' stroke-width='26' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='356' cy='336' r='54' fill='%23f59e0b'/%3E%3Ctext x='356' y='354' text-anchor='middle' font-family='Arial,sans-serif' font-size='56' font-weight='bold' fill='%23ffffff'%3E%E0%A4%96%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%231d4ed8'/%3E%3Ccircle cx='256' cy='256' r='140' fill='%23f59e0b'/%3E%3Ctext x='256' y='284' text-anchor='middle' font-family='Arial,sans-serif' font-size='130' font-weight='bold' fill='%23ffffff'%3E%E0%A4%96%3C/text%3E%3C/svg%3E">
+
 <style>
   :root {
     --bg: #f3f5f9;
@@ -42,12 +47,18 @@
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 85px; -webkit-tap-highlight-color: transparent; }
   .header {
-    background: var(--primary); color: #fff; padding: 14px 16px;
+    background: linear-gradient(135deg, #1e3a8a, #1d4ed8); color: #fff; padding: 14px 16px;
     position: sticky; top: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center;
     box-shadow: 0 2px 8px rgba(0,0,0,0.12);
   }
+  .brand-row { display: flex; align-items: center; gap: 10px; }
+  .app-logo-badge {
+    width: 38px; height: 38px; border-radius: 10px; background: #f59e0b; color: #fff;
+    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px;
+    border: 2px solid rgba(255,255,255,0.45); flex-shrink: 0;
+  }
   .header h1 { margin: 0; font-size: 18px; font-weight: 700; }
-  .header small { font-size: 11px; opacity: 0.9; display: block; }
+  .header small { font-size: 11px; opacity: 0.92; display: block; }
   .top-actions { display: flex; gap: 6px; align-items: center; }
   .pill-btn {
     background: rgba(255,255,255,0.2); border: none; color: #fff; padding: 5px 10px;
@@ -137,8 +148,8 @@
 
 <!-- PIN LOCK SCREEN -->
 <div id="pinScreen" class="pin-overlay hidden">
-  <div style="font-size:34px;">🔒</div>
-  <h2 style="margin:8px 0 4px;">मेरो खाता सुरक्षित छ</h2>
+  <div class="app-logo-badge" style="width:52px;height:52px;font-size:24px;margin-bottom:6px;">खा</div>
+  <h2 style="margin:6px 0 4px;">मेरो खाता सुरक्षित छ</h2>
   <p style="margin:0;color:var(--muted);font-size:13px;">जारी राख्न ४-अङ्कको PIN हाल्नुहोस्</p>
   <div class="pin-dots" id="pinDots">
     <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
@@ -161,9 +172,12 @@
 
 <!-- HEADER -->
 <div class="header">
-  <div>
-    <h1>मेरो खाता (Mero Khata)</h1>
-    <small id="todayBsDisplay">आजको मिति लोड हुँदैछ...</small>
+  <div class="brand-row">
+    <div class="app-logo-badge">खा</div>
+    <div>
+      <h1>मेरो खाता (Mero Khata)</h1>
+      <small id="todayBsDisplay">आजको मिति लोड हुँदैछ...</small>
+    </div>
   </div>
   <div class="top-actions">
     <button class="pill-btn" id="currencyBtn" onclick="toggleCurrency()">NPR (रु.)</button>
@@ -236,7 +250,7 @@
         <button class="btn btn-primary btn-sm" onclick="openPersonModal()">+ नयाँ व्यक्ति</button>
       </div>
       <div style="margin-top:10px;">
-        <label style="margin-top:0;">ब्याज हिसाब हेर्ने मिति (As of Date - वि.सं. / AD)</label>
+        <label style="margin-top:0;">ब्याज हिसाब हेर्ने मिति (As of Date - वि.सं. २०७० देखि / AD)</label>
         <div id="asOfDatePicker"></div>
       </div>
     </div>
@@ -334,17 +348,26 @@
 
 <script>
 /* =========================================================
-   1. NEPALI CALENDAR (BIKRAM SAMVAT 2080 - 2090) CONVERTER
+   1. NEPALI CALENDAR (BIKRAM SAMVAT 2070 - 2090) CONVERTER
    ========================================================= */
+const BS_MIN_YEAR = 2070;
+const BS_MAX_YEAR = 2090;
 const BS_MONTHS = ["बैशाख","जेठ","असार","श्रावण","भदौ","असोज","कार्तिक","मंसिर","पुष","माघ","फाल्गुन","चैत"];
-// Days in each BS month from 2080 to 2090
+
+// Days in each BS month from 2070 to 2090
+// 2070-01-01 BS = 2013-04-13 AD
 const BS_CALENDAR = {
-  2075: [31,32,31,32,31,30,30,30,29,29,30,31],
-  2076: [30,32,31,32,31,30,30,30,29,30,29,31],
-  2077: [31,31,32,31,31,31,30,30,29,30,30,30],
-  2078: [30,31,32,32,30,31,30,30,29,30,30,30],
-  2079: [30,32,31,32,31,30,30,30,29,30,30,30],
-  2080: [31,32,31,32,31,30,30,30,29,29,30,30], // 2080-01-01 = 2023-04-14
+  2070: [31,31,31,32,31,31,29,30,29,30,29,30],
+  2071: [31,31,32,31,31,31,30,29,30,29,30,30],
+  2072: [31,32,31,32,31,30,30,29,30,29,30,30],
+  2073: [31,32,31,32,31,30,30,30,29,29,30,31],
+  2074: [31,31,32,32,31,30,30,29,30,29,30,30],
+  2075: [31,31,32,32,31,30,30,30,29,29,30,31],
+  2076: [31,31,32,32,31,30,30,30,29,30,29,31],
+  2077: [31,32,31,32,31,30,30,30,29,30,29,30],
+  2078: [31,32,31,32,31,30,30,30,29,30,30,30],
+  2079: [31,31,32,32,31,30,30,30,29,30,29,30],
+  2080: [31,32,31,32,31,30,30,30,29,29,30,30],
   2081: [31,32,31,32,31,30,30,30,29,30,29,31],
   2082: [31,31,32,31,31,31,30,29,30,29,30,30],
   2083: [31,31,32,31,31,31,30,29,30,29,30,30],
@@ -356,15 +379,15 @@ const BS_CALENDAR = {
   2089: [30,32,31,32,31,30,30,30,29,30,30,30],
   2090: [30,32,31,32,31,30,30,30,29,30,30,30]
 };
-const BS_EPOCH_AD = new Date(Date.UTC(2023, 3, 14)); // 2080-01-01 BS = 2023-04-14 AD
+const BS_EPOCH_AD = new Date(Date.UTC(2013, 3, 13)); // 2070-01-01 BS = 2013-04-13 AD
 
 function adToBs(adStr) {
   if (!adStr) adStr = todayAd();
   const parts = adStr.split('-').map(Number);
   const target = new Date(Date.UTC(parts[0], parts[1]-1, parts[2]));
   let diffDays = Math.floor((target - BS_EPOCH_AD) / 86400000);
-  if (diffDays < 0) return { y: 2080, m: 1, d: 1 };
-  for (let y = 2080; y <= 2090; y++) {
+  if (diffDays < 0) return { y: BS_MIN_YEAR, m: 1, d: 1 };
+  for (let y = BS_MIN_YEAR; y <= BS_MAX_YEAR; y++) {
     const months = BS_CALENDAR[y];
     for (let m = 0; m < 12; m++) {
       if (diffDays < months[m]) {
@@ -373,12 +396,13 @@ function adToBs(adStr) {
       diffDays -= months[m];
     }
   }
-  return { y: 2090, m: 12, d: 30 };
+  return { y: BS_MAX_YEAR, m: 12, d: 30 };
 }
 
 function bsToAd(y, m, d) {
+  y = Math.max(BS_MIN_YEAR, Math.min(BS_MAX_YEAR, y));
   let totalDays = 0;
-  for (let yr = 2080; yr < y; yr++) {
+  for (let yr = BS_MIN_YEAR; yr < y; yr++) {
     totalDays += BS_CALENDAR[yr].reduce((a,b) => a+b, 0);
   }
   for (let mo = 0; mo < m - 1; mo++) {
@@ -404,7 +428,6 @@ function todayAd() {
   return new Date(now - offset).toISOString().slice(0, 10);
 }
 
-// Reusable Dual Date Picker (BS <-> AD Sync)
 function renderDualDatePicker(containerId, initialAd, onChangeCallbackName) {
   const el = document.getElementById(containerId);
   if (!el) return;
@@ -413,16 +436,18 @@ function renderDualDatePicker(containerId, initialAd, onChangeCallbackName) {
   const maxDays = BS_CALENDAR[bs.y][bs.m - 1];
 
   let yOpts = '';
-  for (let y = 2080; y <= 2090; y++) yOpts += `<option value="${y}" ${y===bs.y?'selected':''}>${y}</option>`;
+  for (let y = BS_MIN_YEAR; y <= BS_MAX_YEAR; y++) {
+    yOpts += `<option value="${y}" ${y===bs.y?'selected':''}>${y} साल</option>`;
+  }
   let mOpts = '';
   BS_MONTHS.forEach((name, idx) => mOpts += `<option value="${idx+1}" ${(idx+1)===bs.m?'selected':''}>${name}</option>`);
   let dOpts = '';
-  for (let d = 1; d <= maxDays; d++) dOpts += `<option value="${d}" ${d===bs.d?'selected':''}>${d}</option>`;
+  for (let d = 1; d <= maxDays; d++) dOpts += `<option value="${d}" ${d===bs.d?'selected':''}>${d} गते</option>`;
 
   el.innerHTML = `
     <div class="bs-box">
-      <div class="bs-tag"><span>नेपाली मिति (वि.सं.)</span><span>AD मिति</span></div>
-      <div style="display:grid;grid-template-columns:1.1fr 1.2fr 0.8fr 1.4fr;gap:5px;">
+      <div class="bs-tag"><span>नेपाली मिति (वि.सं. २०७०–२०९०)</span><span>AD मिति</span></div>
+      <div style="display:grid;grid-template-columns:1.15fr 1.2fr 0.85fr 1.35fr;gap:5px;">
         <select id="${containerId}_bsy" onchange="syncFromBs('${containerId}','${onChangeCallbackName||''}')">${yOpts}</select>
         <select id="${containerId}_bsm" onchange="syncFromBs('${containerId}','${onChangeCallbackName||''}')">${mOpts}</select>
         <select id="${containerId}_bsd" onchange="syncFromBs('${containerId}','${onChangeCallbackName||''}')">${dOpts}</select>
@@ -439,7 +464,7 @@ function syncFromBs(id, cbName) {
   const maxDays = BS_CALENDAR[y][m - 1];
   let d = Math.min(parseInt(dSel.value), maxDays);
   let dOpts = '';
-  for (let i = 1; i <= maxDays; i++) dOpts += `<option value="${i}" ${i===d?'selected':''}>${i}</option>`;
+  for (let i = 1; i <= maxDays; i++) dOpts += `<option value="${i}" ${i===d?'selected':''}>${i} गते</option>`;
   dSel.innerHTML = dOpts;
   const ad = bsToAd(y, m, d);
   document.getElementById(id + '_ad').value = ad;
@@ -461,7 +486,7 @@ function getPickerAd(id) {
 /* =========================================================
    2. STATE & STORAGE
    ========================================================= */
-const STORAGE_KEY = 'mero_khata_v3_bs';
+const STORAGE_KEY = 'mero_khata_v4_bs2070';
 let state = {
   currency: 'NPR',
   dark: false,
@@ -473,13 +498,13 @@ let state = {
     { id: 'acc_cash_sar', name: 'Cash (SAR)', currency: 'SAR', opening: 0 },
     { id: 'acc_bank_sar', name: 'Saudi Bank / urpay', currency: 'SAR', opening: 0 }
   ],
-  transactions: [], // {id, type:'income'|'expense'|'transfer', amount, currency, accountId, toAccountId, category, note, date}
-  persons: [],      // {id, name, phone}
-  loans: []         // {id, personId, direction:'given'|'taken', currency, principal, isInterest, rate, rateType:'monthly'|'yearly', startDate, lastSettledDate, status:'active'|'closed', history:[]}
+  transactions: [],
+  persons: [],
+  loans: []
 };
 
 function loadState() {
-  const raw = localStorage.getItem(STORAGE_KEY);
+  const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('mero_khata_v3_bs');
   if (raw) {
     try { state = Object.assign(state, JSON.parse(raw)); } catch(e) {}
   }
@@ -506,7 +531,6 @@ function getAccountBalance(accId) {
   if (!acc) return 0;
   let bal = Number(acc.opening || 0);
 
-  // Income, Expense, Transfer
   state.transactions.forEach(t => {
     if (t.type === 'income' && t.accountId === accId) bal += Number(t.amount);
     if (t.type === 'expense' && t.accountId === accId) bal -= Number(t.amount);
@@ -516,17 +540,16 @@ function getAccountBalance(accId) {
     }
   });
 
-  // Loans & Repayments impact on accounts
   state.loans.forEach(l => {
     l.history.forEach(h => {
       if (!h.accountId || h.accountId !== accId) return;
       const amt = Number(h.amount || 0);
       if (h.action === 'disburse') {
-        if (l.direction === 'given') bal -= amt; // Gave money out
-        else bal += amt; // Received borrowed money
+        if (l.direction === 'given') bal -= amt;
+        else bal += amt;
       } else if (h.action === 'payment') {
-        if (l.direction === 'given') bal += amt; // Received back
-        else bal -= amt; // Paid back
+        if (l.direction === 'given') bal += amt;
+        else bal -= amt;
       }
     });
   });
@@ -545,10 +568,8 @@ function calcLoanInterest(loan, asOfAd) {
   const rate = Number(loan.rate || 0);
   let interest = 0;
   if (loan.rateType === 'monthly') {
-    // Monthly rate (e.g., 2% per month = 2/100 per 30 days)
     interest = Number(loan.principal) * (rate / 100) * (days / 30);
   } else {
-    // Yearly rate (e.g., 12% per year = 12/100 per 365 days)
     interest = Number(loan.principal) * (rate / 100) * (days / 365);
   }
   interest = Math.round(interest * 100) / 100;
@@ -568,7 +589,6 @@ function renderAll() {
   curAccs.forEach(a => totalBal += getAccountBalance(a.id));
   document.getElementById('totalBalance').innerText = fmtMoney(totalBal);
 
-  // Loans summary
   let recP = 0, payP = 0, recI = 0, payI = 0;
   state.loans.filter(l => l.currency === state.currency && l.principal > 0).forEach(l => {
     const calc = calcLoanInterest(l, state.asOfDate);
@@ -580,7 +600,6 @@ function renderAll() {
   document.getElementById('totalAccruedIn').innerText = fmtMoney(recI);
   document.getElementById('totalAccruedOut').innerText = fmtMoney(payI);
 
-  // Home accounts
   document.getElementById('homeAccountsList').innerHTML = curAccs.map(a => `
     <div class="list-item">
       <div><strong>${a.name}</strong></div>
@@ -588,11 +607,9 @@ function renderAll() {
     </div>
   `).join('') || '<p style="color:var(--muted);font-size:13px;">कुनै खाता छैन।</p>';
 
-  // Home recent transactions
   const curTx = state.transactions.filter(t => t.currency === state.currency).slice().reverse();
   document.getElementById('homeRecentTx').innerHTML = curTx.slice(0, 5).map(renderTxRow).join('') || '<p style="color:var(--muted);font-size:13px;">कुनै कारोबार छैन।</p>';
 
-  // Income/Expense tab
   let sumIn = 0, sumEx = 0;
   curTx.forEach(t => {
     if (t.type === 'income') sumIn += Number(t.amount);
@@ -604,7 +621,6 @@ function renderAll() {
   const filteredTx = curTx.filter(t => filter === 'all' ? true : t.type === filter);
   document.getElementById('allTxList').innerHTML = filteredTx.map(renderTxRow).join('') || '<p style="color:var(--muted);font-size:13px;">कुनै रेकर्ड छैन।</p>';
 
-  // Accounts tab
   document.getElementById('accountsDetailList').innerHTML = curAccs.map(a => `
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -620,7 +636,6 @@ function renderAll() {
     </div>
   `).join('');
 
-  // Persons & Loans tab
   renderPersonsTab();
 }
 
@@ -716,7 +731,6 @@ function accountOptionsHtml(curr) {
     .map(a => `<option value="${a.id}">${a.name} (${fmtMoney(getAccountBalance(a.id), a.currency)})</option>`).join('');
 }
 
-// 5.1 Income / Expense Modal
 function openTxModal(type) {
   const isIn = type === 'income';
   const cats = isIn ? ['तलब (Salary)','व्यापार/बिक्री','बोनस','ब्याज आम्दानी','अन्य आम्दानी'] : ['खाना/किराना','यातायात/इन्धन','घरभाडा/बिल','स्वास्थ्य/औषधि','किनमेल','परिवार खर्च','अन्य खर्च'];
@@ -725,7 +739,7 @@ function openTxModal(type) {
       <h3>${isIn ? 'नयाँ आम्दानी (Income)' : 'नयाँ खर्च (Expense)'}</h3>
       <button class="btn btn-outline btn-sm" onclick="closeModal()">✕</button>
     </div>
-    <label>मिति (नेपाली वि.सं. वा AD छान्नुहोस्)</label>
+    <label>मिति (नेपाली वि.सं. २०७० देखि वा AD छान्नुहोस्)</label>
     <div id="txDatePicker"></div>
     <label>रकम (${state.currency})</label>
     <input type="number" id="txAmount" inputmode="decimal" placeholder="0.00">
@@ -763,7 +777,6 @@ function deleteTx(id) {
   saveState();
 }
 
-// 5.2 Account & Transfer Modals
 function openAccountModal() {
   openModal(`
     <div class="modal-header">
@@ -844,7 +857,6 @@ function saveTransfer() {
   saveState();
 }
 
-// 5.3 Person Modal + Contact Picker / VCF Import
 function openPersonModal() {
   openModal(`
     <div class="modal-header">
@@ -906,7 +918,6 @@ function savePerson() {
   saveState();
 }
 
-// 5.4 Loan (Lend / Borrow with Optional Interest) Modal
 function openLoanModal(direction, preselectedPersonId) {
   if (state.persons.length === 0) {
     alert('पहिले लेनदेन गर्ने व्यक्तिको नाम थप्नुहोस्।');
@@ -921,7 +932,7 @@ function openLoanModal(direction, preselectedPersonId) {
     </div>
     <label>व्यक्ति छान्नुहोस्</label>
     <select id="loanPerson">${personOpts}</select>
-    <label>कारोबार मिति (वि.सं. / AD)</label>
+    <label>कारोबार मिति (वि.सं. २०७० देखि / AD)</label>
     <div id="loanDatePicker"></div>
     <label>सावाँ रकम (${state.currency})</label>
     <input type="number" id="loanPrincipal" inputmode="decimal" placeholder="0.00">
@@ -989,7 +1000,6 @@ function saveLoan(direction) {
   saveState();
 }
 
-// 5.5 Settle Interest / Principal Payment Modal
 function openSettleModal(loanId) {
   const loan = state.loans.find(l => l.id === loanId);
   if (!loan) return;
@@ -1051,7 +1061,6 @@ function saveSettlement(loanId) {
   saveState();
 }
 
-// 5.6 Capitalize Interest into Principal (ब्याज सावाँमा जोड्ने / भकारी हाल्ने)
 function openCapitalizeModal(loanId) {
   const loan = state.loans.find(l => l.id === loanId);
   if (!loan) return;
@@ -1150,7 +1159,6 @@ function toggleDark() {
   saveState();
 }
 
-// PIN logic
 let enteredPin = '';
 function checkPinOnStart() {
   if (state.pin && state.pin.length === 4) {
