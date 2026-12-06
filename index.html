@@ -45,7 +45,7 @@
     --amber-bg: #78350f;
   }
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 88px; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; -webkit-tap-highlight-color: transparent; }
   .header {
     background: linear-gradient(135deg, #1e3a8a, #1d4ed8); color: #fff; padding: 12px 14px;
     position: sticky; top: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center;
@@ -112,18 +112,16 @@
   .bs-tag { font-size: 11px; color: var(--primary); font-weight: 700; margin-bottom: 4px; display: flex; justify-content: space-between; }
   .nav {
     position: fixed; bottom: 0; left: 0; right: 0; background: var(--card);
-    border-top: 1px solid var(--border); display: flex; overflow-x: auto; gap: 2px;
+    border-top: 1px solid var(--border); display: flex; justify-content: space-between;
     padding: 6px 4px env(safe-area-inset-bottom, 10px); z-index: 60;
-    scrollbar-width: none;
   }
-  .nav::-webkit-scrollbar { display: none; }
   .nav-item {
     border: none; background: none; color: var(--muted); font-size: 10px; font-weight: 600;
     display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer;
-    min-width: 58px; flex: 1 0 auto; padding: 2px 4px; white-space: nowrap;
+    flex: 1; padding: 3px 2px; white-space: nowrap;
   }
   .nav-item.active { color: var(--primary); background: var(--primary-light); border-radius: 8px; }
-  .nav-icon { font-size: 16px; }
+  .nav-icon { font-size: 17px; }
   .hidden { display: none !important; }
   .list-item {
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
@@ -291,17 +289,19 @@
     </div>
   </div>
 
-  <!-- TAB 3: LEDGER / LOANS (लेनदेन) -->
+  <!-- TAB 3: LEDGER & INTEREST (लेनदेन + ब्याज) -->
   <div id="tab-loans" class="hidden">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-        <strong>लेनदेन विवरण (दिएको / लिएको)</strong>
+        <strong>लेनदेन तथा ब्याज खाता</strong>
         <div style="display:flex;gap:6px;">
           <button class="btn btn-primary btn-sm" onclick="openLoanModal('given')">+ दिएको</button>
           <button class="btn btn-amber btn-sm" onclick="openLoanModal('taken')">+ लिएको</button>
         </div>
       </div>
-      <select id="loanDirFilter" onchange="renderLoansAndInterestTabs()" style="margin-top:10px;">
+      <label>ब्याज हिसाब हेर्ने मिति (As of Date - वि.सं. २०७० देखि / AD)</label>
+      <div id="asOfDatePicker"></div>
+      <select id="loanDirFilter" onchange="renderLoansTab()" style="margin-top:10px;">
         <option value="all">सबै लेनदेन (दिएको + लिएको)</option>
         <option value="given">दिएको मात्र (पाउनुपर्ने)</option>
         <option value="taken">लिएको मात्र (तिर्नुपर्ने)</option>
@@ -310,45 +310,36 @@
     <div id="allLoansLedgerList"></div>
   </div>
 
-  <!-- TAB 4: INTEREST (ब्याज हिसाब) -->
-  <div id="tab-interest" class="hidden">
+  <!-- TAB 4: INCOME & EXPENSE (आम्दानी/खर्च) -->
+  <div id="tab-tx" class="hidden">
     <div class="card">
-      <strong>ब्याज गणना तथा हिसाब (Interest)</strong>
-      <label>हिसाब हेर्ने मिति (As of Date - वि.सं. २०७० देखि / AD)</label>
-      <div id="asOfDatePicker"></div>
-    </div>
-    <div id="interestAccountsList"></div>
-  </div>
-
-  <!-- TAB 5: INCOME (आम्दानी) -->
-  <div id="tab-income" class="hidden">
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <div>
-          <div class="stat-label">कुल आम्दानी (Income)</div>
-          <div class="stat-val green" id="tabIncomeTotal">रु. 0</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong>आम्दानी / खर्च विवरण</strong>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-green btn-sm" onclick="openTxModal('income')">+ आम्दानी</button>
+          <button class="btn btn-red btn-sm" onclick="openTxModal('expense')">- खर्च</button>
         </div>
-        <button class="btn btn-green btn-sm" onclick="openTxModal('income')">+ नयाँ आम्दानी</button>
       </div>
-    </div>
-    <div class="card" id="incomeOnlyList"></div>
-  </div>
-
-  <!-- TAB 6: EXPENSE (खर्च) -->
-  <div id="tab-expense" class="hidden">
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <div>
-          <div class="stat-label">कुल खर्च (Expense)</div>
-          <div class="stat-val red" id="tabExpenseTotal">रु. 0</div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div class="stat-box">
+          <div class="stat-label">कुल आम्दानी</div>
+          <div class="stat-val green" id="sumIncome">रु. 0</div>
         </div>
-        <button class="btn btn-red btn-sm" onclick="openTxModal('expense')">- नयाँ खर्च</button>
+        <div class="stat-box">
+          <div class="stat-label">कुल खर्च</div>
+          <div class="stat-val red" id="sumExpense">रु. 0</div>
+        </div>
       </div>
+      <select id="txFilterType" onchange="renderAll()">
+        <option value="all">सबै कारोबार (आम्दानी + खर्च)</option>
+        <option value="income">आम्दानी मात्र</option>
+        <option value="expense">खर्च मात्र</option>
+      </select>
     </div>
-    <div class="card" id="expenseOnlyList"></div>
+    <div class="card" id="allTxList"></div>
   </div>
 
-  <!-- TAB 7: ACCOUNTS (खाताहरू) -->
+  <!-- TAB 5: ACCOUNTS (खाताहरू) -->
   <div id="tab-accounts" class="hidden">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -362,7 +353,7 @@
     <div id="accountsDetailList"></div>
   </div>
 
-  <!-- TAB 8: SETTINGS (सेटिङ्स) -->
+  <!-- TAB 6: SETTINGS (सेटिङ्स) -->
   <div id="tab-settings" class="hidden">
     <div class="card">
       <strong>सुरक्षा (PIN Lock)</strong>
@@ -394,14 +385,12 @@
   </div>
 </div>
 
-<!-- BOTTOM NAV -->
+<!-- BOTTOM NAV (6 TABS IN ONE ROW) -->
 <div class="nav no-print">
   <button class="nav-item active" id="nav-home" onclick="switchTab('home')"><span class="nav-icon">🏠</span>गृहपृष्ठ</button>
   <button class="nav-item" id="nav-persons" onclick="switchTab('persons')"><span class="nav-icon">👥</span>व्यक्तिहरू</button>
   <button class="nav-item" id="nav-loans" onclick="switchTab('loans')"><span class="nav-icon">🤝</span>लेनदेन</button>
-  <button class="nav-item" id="nav-interest" onclick="switchTab('interest')"><span class="nav-icon">📈</span>ब्याज</button>
-  <button class="nav-item" id="nav-income" onclick="switchTab('income')"><span class="nav-icon">💰</span>आम्दानी</button>
-  <button class="nav-item" id="nav-expense" onclick="switchTab('expense')"><span class="nav-icon">💸</span>खर्च</button>
+  <button class="nav-item" id="nav-tx" onclick="switchTab('tx')"><span class="nav-icon">💸</span>आम्दानी/खर्च</button>
   <button class="nav-item" id="nav-accounts" onclick="switchTab('accounts')"><span class="nav-icon">🏦</span>खाताहरू</button>
   <button class="nav-item" id="nav-settings" onclick="switchTab('settings')"><span class="nav-icon">⚙️</span>सेटिङ्स</button>
 </div>
@@ -549,7 +538,7 @@ function getPickerAd(id) {
 /* =========================================================
    2. STATE & STORAGE
    ========================================================= */
-const STORAGE_KEY = 'mero_khata_v7_person_workspace';
+const STORAGE_KEY = 'mero_khata_v8_six_tabs';
 let state = {
   currency: 'NPR',
   dark: false,
@@ -569,6 +558,7 @@ let state = {
 
 function loadState() {
   const raw = localStorage.getItem(STORAGE_KEY)
+    || localStorage.getItem('mero_khata_v7_person_workspace')
     || localStorage.getItem('mero_khata_v6_person_report')
     || localStorage.getItem('mero_khata_v5_crud_icons')
     || localStorage.getItem('mero_khata_v4_bs2070')
@@ -726,14 +716,16 @@ function renderAll() {
   const curTx = state.transactions.filter(t => t.currency === state.currency).slice().reverse();
   document.getElementById('homeRecentTx').innerHTML = curTx.slice(0, 5).map(renderTxRow).join('') || '<p style="color:var(--muted);font-size:13px;">कुनै कारोबार छैन।</p>';
 
-  const incomes = curTx.filter(t => t.type === 'income');
-  const expenses = curTx.filter(t => t.type === 'expense');
-  const sumIn = incomes.reduce((s, t) => s + Number(t.amount), 0);
-  const sumEx = expenses.reduce((s, t) => s + Number(t.amount), 0);
-  document.getElementById('tabIncomeTotal').innerText = fmtMoney(sumIn);
-  document.getElementById('tabExpenseTotal').innerText = fmtMoney(sumEx);
-  document.getElementById('incomeOnlyList').innerHTML = incomes.map(renderTxRow).join('') || '<p style="color:var(--muted);font-size:13px;">कुनै आम्दानी छैन।</p>';
-  document.getElementById('expenseOnlyList').innerHTML = expenses.map(renderTxRow).join('') || '<p style="color:var(--muted);font-size:13px;">कुनै खर्च छैन।</p>';
+  let sumIn = 0, sumEx = 0;
+  curTx.forEach(t => {
+    if (t.type === 'income') sumIn += Number(t.amount);
+    if (t.type === 'expense') sumEx += Number(t.amount);
+  });
+  document.getElementById('sumIncome').innerText = fmtMoney(sumIn);
+  document.getElementById('sumExpense').innerText = fmtMoney(sumEx);
+  const filter = document.getElementById('txFilterType')?.value || 'all';
+  const filteredTx = curTx.filter(t => filter === 'all' ? true : t.type === filter);
+  document.getElementById('allTxList').innerHTML = filteredTx.map(renderTxRow).join('') || '<p style="color:var(--muted);font-size:13px;">कुनै रेकर्ड छैन।</p>';
 
   document.getElementById('accountsDetailList').innerHTML = curAccs.map(a => `
     <div class="card">
@@ -754,7 +746,7 @@ function renderAll() {
   `).join('');
 
   renderPersonsTab();
-  renderLoansAndInterestTabs();
+  renderLoansTab();
 }
 
 function renderTxRow(t) {
@@ -937,68 +929,44 @@ function renderPersonWorkspace(personId) {
   `;
 }
 
-function renderLoansAndInterestTabs() {
+function renderLoansTab() {
   const dirFilter = document.getElementById('loanDirFilter')?.value || 'all';
   const curLoans = state.loans.filter(l => l.currency === state.currency && (dirFilter === 'all' ? true : l.direction === dirFilter));
   const loanEl = document.getElementById('allLoansLedgerList');
-  if (loanEl) {
-    loanEl.innerHTML = curLoans.map(l => {
-      const p = state.persons.find(x => x.id === l.personId);
-      const isGiven = l.direction === 'given';
-      const calc = calcLoanInterest(l, state.asOfDate);
-      return `
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-            <div>
-              <strong style="cursor:pointer;" onclick="switchToPersonDetail('${l.personId}')">${p ? p.name : 'अज्ञात व्यक्ति'}</strong>
-              <span class="badge ${isGiven ? 'badge-green' : 'badge-red'}" style="margin-left:6px;">${isGiven ? 'दिएको' : 'लिएको'}</span>
-            </div>
-            <div class="icon-group">
-              <button class="icon-btn edit" onclick="openEditLoanModal('${l.id}')">✏️</button>
-              <button class="icon-btn del" onclick="deleteLoan('${l.id}')">🗑️</button>
-            </div>
-          </div>
-          <div style="font-size:11px;color:var(--muted);margin-top:4px;">मिति: ${formatDualDate(l.startDate)} • ब्याज दर: ${l.isInterest ? `${l.rate}% ${l.rateType==='monthly'?'मासिक':'वार्षिक'}` : 'बिना ब्याज'}</div>
-          <div class="grid-3" style="margin-top:8px;">
-            <div><span class="stat-label">सावाँ</span><div style="font-weight:700;">${fmtMoney(l.principal)}</div></div>
-            <div><span class="stat-label">ब्याज</span><div class="amber" style="font-weight:700;">${fmtMoney(calc.interest)}</div></div>
-            <div><span class="stat-label">जम्मा</span><div class="${isGiven?'green':'red'}" style="font-weight:700;">${fmtMoney(calc.total)}</div></div>
-          </div>
-        </div>
-      `;
-    }).join('') || '<div class="card"><p style="color:var(--muted);font-size:13px;">कुनै लेनदेन भेटिएन।</p></div>';
-  }
+  if (!loanEl) return;
 
-  const intEl = document.getElementById('interestAccountsList');
-  if (intEl) {
-    const intLoans = state.loans.filter(l => l.currency === state.currency && l.isInterest);
-    intEl.innerHTML = intLoans.map(l => {
-      const p = state.persons.find(x => x.id === l.personId);
-      const calc = calcLoanInterest(l, state.asOfDate);
-      return `
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div>
-              <strong>${p ? p.name : 'अज्ञात व्यक्ति'}</strong>
-              <span class="badge ${l.direction==='given'?'badge-green':'badge-red'}">${l.direction==='given'?'पाउनुपर्ने ब्याज':'तिर्नुपर्ने ब्याज'}</span>
-            </div>
-            <span style="font-size:12px;font-weight:700;">${l.rate}% ${l.rateType==='monthly'?'मासिक':'वार्षिक'}</span>
+  loanEl.innerHTML = curLoans.map(l => {
+    const p = state.persons.find(x => x.id === l.personId);
+    const isGiven = l.direction === 'given';
+    const calc = calcLoanInterest(l, state.asOfDate);
+    return `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <div>
+            <strong style="cursor:pointer;" onclick="switchToPersonDetail('${l.personId}')">${p ? p.name : 'अज्ञात व्यक्ति'}</strong>
+            <span class="badge ${isGiven ? 'badge-green' : 'badge-red'}" style="margin-left:6px;">${isGiven ? 'दिएको' : 'लिएको'}</span>
           </div>
-          <div style="font-size:11px;color:var(--muted);margin-top:4px;">ब्याज चल्ने मिति: ${formatDualDate(l.lastSettledDate || l.startDate)} • अवधि: ${calc.days} दिन</div>
-          <div class="grid-3" style="margin-top:8px;">
-            <div><span class="stat-label">सावाँ</span><div style="font-weight:700;">${fmtMoney(l.principal)}</div></div>
-            <div><span class="stat-label">पाकेको ब्याज</span><div class="amber" style="font-weight:700;">${fmtMoney(calc.interest)}</div></div>
-            <div><span class="stat-label">जम्मा</span><div style="font-weight:700;">${fmtMoney(calc.total)}</div></div>
+          <div class="icon-group">
+            <button class="icon-btn edit" onclick="openEditLoanModal('${l.id}')">✏️</button>
+            <button class="icon-btn del" onclick="deleteLoan('${l.id}')">🗑️</button>
           </div>
-          ${l.principal > 0 ? `
-          <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
-            <button class="btn btn-primary btn-sm" onclick="openSettleModal('${l.id}')">ब्याज / सावाँ भुक्तानी</button>
-            ${calc.interest > 0 ? `<button class="btn btn-amber btn-sm" onclick="openCapitalizeModal('${l.id}')">ब्याज सावाँमा जोड्ने</button>` : ''}
-          </div>` : ''}
         </div>
-      `;
-    }).join('') || '<div class="card"><p style="color:var(--muted);font-size:13px;">कुनै ब्याजको खाता छैन।</p></div>';
-  }
+        <div style="font-size:11px;color:var(--muted);margin-top:4px;">
+          सुरु: ${formatDualDate(l.startDate)} • ब्याज चल्ने मिति: ${formatDualDate(l.lastSettledDate || l.startDate)} (${calc.days} दिन) • दर: ${l.isInterest ? `${l.rate}% ${l.rateType==='monthly'?'मासिक':'वार्षिक'}` : 'बिना ब्याज'}
+        </div>
+        <div class="grid-3" style="margin-top:8px;">
+          <div><span class="stat-label">सावाँ</span><div style="font-weight:700;">${fmtMoney(l.principal)}</div></div>
+          <div><span class="stat-label">पाकेको ब्याज</span><div class="amber" style="font-weight:700;">${fmtMoney(calc.interest)}</div></div>
+          <div><span class="stat-label">जम्मा</span><div class="${isGiven?'green':'red'}" style="font-weight:700;">${fmtMoney(calc.total)}</div></div>
+        </div>
+        <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center;">
+          ${l.principal > 0 ? `<button class="btn btn-primary btn-sm" onclick="openSettleModal('${l.id}')">ब्याज / सावाँ भुक्तानी</button>` : `<span class="badge badge-green">चुक्ता भइसकेको</span>`}
+          ${l.principal > 0 && l.isInterest && calc.interest > 0 ? `<button class="btn btn-amber btn-sm" onclick="openCapitalizeModal('${l.id}')">ब्याज सावाँमा जोड्ने</button>` : ''}
+          <button class="btn btn-outline btn-sm" onclick="openHistoryModal('${l.id}')">इतिहास (${l.history.length})</button>
+        </div>
+      </div>
+    `;
+  }).join('') || '<div class="card"><p style="color:var(--muted);font-size:13px;">कुनै लेनदेन भेटिएन।</p></div>';
 }
 
 function switchToPersonDetail(personId) {
@@ -1801,7 +1769,7 @@ function deleteHistoryEntry(loanId, histId) {
 /* =========================================================
    7. NAVIGATION, PIN, EXPORT & SAMPLE DATA
    ========================================================= */
-const ALL_TABS = ['home','persons','loans','interest','income','expense','accounts','settings'];
+const ALL_TABS = ['home','persons','loans','tx','accounts','settings'];
 
 function switchTab(tab) {
   ALL_TABS.forEach(t => {
@@ -1809,7 +1777,7 @@ function switchTab(tab) {
     const navEl = document.getElementById('nav-' + t);
     if (navEl) navEl.classList.toggle('active', t === tab);
   });
-  if (tab === 'interest') {
+  if (tab === 'loans') {
     window.onAsOfChange = function(ad) { state.asOfDate = ad; renderAll(); };
     renderDualDatePicker('asOfDatePicker', state.asOfDate, 'onAsOfChange');
   }
