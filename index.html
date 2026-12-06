@@ -790,15 +790,19 @@ function openPersonReportModal(personId) {
   if (!p) return;
   const pLoans = state.loans.filter(l => l.personId === p.id && l.currency === state.currency);
 
-  let totalPrin = 0, totalInt = 0, totalGrand = 0;
+  let givenPrin = 0, takenPrin = 0, givenInt = 0, takenInt = 0;
   let allEntries = [];
 
   pLoans.forEach((l, idx) => {
     const calc = calcLoanInterest(l, state.asOfDate);
     if (l.principal > 0) {
-      totalPrin += Number(l.principal);
-      totalInt += Number(calc.interest);
-      totalGrand += Number(calc.total);
+      if (l.direction === 'given') {
+        givenPrin += Number(l.principal);
+        givenInt += Number(calc.interest);
+      } else {
+        takenPrin += Number(l.principal);
+        takenInt += Number(calc.interest);
+      }
     }
     const dirLabel = l.direction === 'given' ? 'दिएको खाता' : 'लिएको खाता';
     const rateLabel = l.isInterest ? `${l.rate}% ${l.rateType === 'monthly' ? 'मासिक' : 'वार्षिक'}` : 'बिना ब्याज';
@@ -835,6 +839,11 @@ function openPersonReportModal(personId) {
 
   allEntries.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
 
+  const netPrin = Math.round((givenPrin - takenPrin) * 100) / 100;
+  const netInt = Math.round((givenInt - takenInt) * 100) / 100;
+  const netTotal = Math.round((netPrin + netInt) * 100) / 100;
+  const netStatus = netTotal > 0 ? 'पाउनुपर्ने (Receivable)' : (netTotal < 0 ? 'तिर्नुपर्ने (Payable)' : 'बराबर / चुक्ता');
+
   const tableRows = allEntries.length > 0 ? allEntries.map((e, i) => `
     <tr>
       <td>${i + 1}</td>
@@ -863,20 +872,24 @@ function openPersonReportModal(personId) {
           <div style="font-size:18px;font-weight:800;">${p.name}</div>
           <div style="font-size:12px;color:var(--muted);">फोन: ${p.phone || 'उल्लेख छैन'} • मुद्रा: ${state.currency}</div>
         </div>
+        <span class="badge ${netTotal >= 0 ? 'badge-green' : 'badge-red'}">${netStatus}</span>
       </div>
 
       <div class="grid-3" style="margin-top:10px;">
         <div class="stat-box">
-          <div class="stat-label">बाँकी सावाँ</div>
-          <div class="stat-val">${fmtMoney(totalPrin)}</div>
+          <div class="stat-label">दिएको सावाँ (Given)</div>
+          <div class="stat-val green">${fmtMoney(givenPrin)}</div>
+          <div style="font-size:10px;color:var(--muted);">ब्याज: ${fmtMoney(givenInt)}</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">पाकेको ब्याज</div>
-          <div class="stat-val amber">${fmtMoney(totalInt)}</div>
+          <div class="stat-label">लिएको सावाँ (Taken)</div>
+          <div class="stat-val red">${fmtMoney(takenPrin)}</div>
+          <div style="font-size:10px;color:var(--muted);">ब्याज: ${fmtMoney(takenInt)}</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">जम्मा हिसाब</div>
-          <div class="stat-val green">${fmtMoney(totalGrand)}</div>
+          <div class="stat-label">खुद हिसाब (Net)</div>
+          <div class="stat-val ${netTotal >= 0 ? 'green' : 'red'}">${fmtMoney(Math.abs(netTotal))}</div>
+          <div style="font-size:10px;color:var(--muted);">${netStatus}</div>
         </div>
       </div>
 
