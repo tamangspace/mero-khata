@@ -459,6 +459,7 @@ const firebaseConfig = {
   appId: "1:648754912833:web:7f0696cb9a6f056dbfb0c0",
   measurementId: "G-5VCXTMGZ84"
 };
+
 let auth = null;
 let db = null;
 let currentUser = null;
@@ -488,7 +489,7 @@ function updateAuthUI() {
 
 function initFirebaseAuthSync() {
   try {
-    if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.startsWith('YOUR_')) {
+    if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.startsWith('AIzaSyBNx')) {
       firebaseReady = false;
       updateAuthUI();
       return;
