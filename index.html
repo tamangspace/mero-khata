@@ -450,7 +450,7 @@
 <script>
 const APP_VERSION = "v1.0.1";
 
-const Firebase_Config = {
+const FIREBASE_CONFIG = {
   apiKey: "AIzaSyBNxoA4JlyVmQBshp09Fcg3diPtAx4N4AY",
   authDomain: "mero-khata-a1b.firebaseapp.com",
   projectId: "mero-khata-a1b",
@@ -489,7 +489,7 @@ function updateAuthUI() {
 
 function initFirebaseAuthSync() {
   try {
-    if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.startsWith('AIzaSyBNx')) {
+    if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.startsWith('YOUR_')) {
       firebaseReady = false;
       updateAuthUI();
       return;
