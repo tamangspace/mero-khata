@@ -224,7 +224,7 @@
     <div>
       <div class="title-line">
         <h1>मेरो खाता (Mero Khata)</h1>
-        <span class="version-pill" id="appVersionBadge">v1.0.0</span>
+        <span class="version-pill" id="appVersionBadge">v1.0.1</span>
       </div>
       <small id="todayBsDisplay">आजको मिति लोड हुँदैछ...</small>
       <small id="cloudStatusBar">☁️ Cloud: Local मात्र</small>
@@ -448,8 +448,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 <script>
-// हरेक अपडेटमा भर्सन नम्बर यहाँ बदल्नुहोस् (जस्तै: v1.0.0 -> v1.0.1 -> v1.1.0 -> v2.0.0)
-const APP_VERSION = "v1.0.0";
+const APP_VERSION = "v1.0.1";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBNxoA4JlyVmQBshp09Fcg3diPtAx4N4AY",
@@ -460,7 +459,6 @@ const firebaseConfig = {
   appId: "1:648754912833:web:7f0696cb9a6f056dbfb0c0",
   measurementId: "G-5VCXTMGZ84"
 };
-
 let auth = null;
 let db = null;
 let currentUser = null;
@@ -491,6 +489,11 @@ function updateAuthUI() {
 function initFirebaseAuthSync() {
   try {
     if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.startsWith('YOUR_')) {
+      firebaseReady = false;
+      updateAuthUI();
+      return;
+    }
+    if (typeof firebase === 'undefined') {
       firebaseReady = false;
       updateAuthUI();
       return;
@@ -997,14 +1000,20 @@ function renderAll() {
   const verEl = document.getElementById('appVersionBadge');
   if (verEl) verEl.innerText = APP_VERSION;
 
-  document.getElementById('todayBsDisplay').innerText = `आज: वि.सं. ${formatBs(todayAd())} (${todayAd()})`;
-  document.getElementById('currencyBtn').innerText = state.currency === 'NPR' ? 'NPR (रु.)' : 'SAR';
-  document.getElementById('activeCurrTag').innerText = state.currency;
+  const todayEl = document.getElementById('todayBsDisplay');
+  if (todayEl) todayEl.innerText = `आज: वि.सं. ${formatBs(todayAd())} (${todayAd()})`;
+
+  const currBtn = document.getElementById('currencyBtn');
+  if (currBtn) currBtn.innerText = state.currency === 'NPR' ? 'NPR (रु.)' : 'SAR';
+
+  const currTag = document.getElementById('activeCurrTag');
+  if (currTag) currTag.innerText = state.currency;
 
   const curAccs = state.accounts.filter(a => a.currency === state.currency);
   let totalBal = 0;
   curAccs.forEach(a => { totalBal += getAccountBalance(a.id); });
-  document.getElementById('totalBalance').innerText = fmtMoney(totalBal);
+  const totBalEl = document.getElementById('totalBalance');
+  if (totBalEl) totBalEl.innerText = fmtMoney(totalBal);
 
   let recP = 0, payP = 0, recI = 0, payI = 0;
   state.loans.filter(l => l.currency === state.currency && Number(l.principal || 0) > 0).forEach(l => {
@@ -1012,48 +1021,66 @@ function renderAll() {
     if (l.direction === 'given') { recP += Number(l.principal); recI += calc.interest; }
     else { payP += Number(l.principal); payI += calc.interest; }
   });
-  document.getElementById('totalReceivable').innerText = fmtMoney(recP);
-  document.getElementById('totalPayable').innerText = fmtMoney(payP);
-  document.getElementById('totalAccruedIn').innerText = fmtMoney(recI);
-  document.getElementById('totalAccruedOut').innerText = fmtMoney(payI);
+  const recEl = document.getElementById('totalReceivable');
+  const payEl = document.getElementById('totalPayable');
+  const accInEl = document.getElementById('totalAccruedIn');
+  const accOutEl = document.getElementById('totalAccruedOut');
+  if (recEl) recEl.innerText = fmtMoney(recP);
+  if (payEl) payEl.innerText = fmtMoney(payP);
+  if (accInEl) accInEl.innerText = fmtMoney(recI);
+  if (accOutEl) accOutEl.innerText = fmtMoney(payI);
 
-  document.getElementById('homeAccountsList').innerHTML = curAccs.map(a => `
-    <div class="list-item" style="cursor:pointer;" onclick="openAccountStatementModal('${a.id}')">
-      <div><strong>${a.name}</strong><div style="font-size:11px;color:var(--primary);">स्टेटमेन्ट हेर्न थिच्नुहोस् ›</div></div>
-      <div style="font-weight:700;">${fmtMoney(getAccountBalance(a.id))}</div>
-    </div>
-  `).join('') || '<p style="color:var(--muted);font-size:13px;">कुनै खाता छैन।</p>';
+  const homeAccsEl = document.getElementById('homeAccountsList');
+  if (homeAccsEl) {
+    homeAccsEl.innerHTML = curAccs.map(a => `
+      <div class="list-item" style="cursor:pointer;" onclick="openAccountStatementModal('${a.id}')">
+        <div><strong>${a.name}</strong><div style="font-size:11px;color:var(--primary);">स्टेटमेन्ट हेर्न थिच्नुहोस् ›</div></div>
+        <div style="font-weight:700;">${fmtMoney(getAccountBalance(a.id))}</div>
+      </div>
+    `).join('') || '<p style="color:var(--muted);font-size:13px;">कुनै खाता छैन।</p>';
+  }
 
   const curTx = state.transactions.filter(t => t.currency === state.currency).slice().reverse();
-  document.getElementById('homeRecentTx').innerHTML = curTx.slice(0, 5).map(renderTxRow).join('') || '<p style="color:var(--muted);font-size:13px;">कुनै कारोबार छैन।</p>';
+  const homeTxEl = document.getElementById('homeRecentTx');
+  if (homeTxEl) {
+    homeTxEl.innerHTML = curTx.slice(0, 5).map(renderTxRow).join('') || '<p style="color:var(--muted);font-size:13px;">कुनै कारोबार छैन।</p>';
+  }
 
   let sumIn = 0, sumEx = 0;
   curTx.forEach(t => { if (t.type === 'income') sumIn += Number(t.amount || 0); if (t.type === 'expense') sumEx += Number(t.amount || 0); });
-  document.getElementById('sumIncome').innerText = fmtMoney(sumIn);
-  document.getElementById('sumExpense').innerText = fmtMoney(sumEx);
+  const sumInEl = document.getElementById('sumIncome');
+  const sumExEl = document.getElementById('sumExpense');
+  if (sumInEl) sumInEl.innerText = fmtMoney(sumIn);
+  if (sumExEl) sumExEl.innerText = fmtMoney(sumEx);
 
   const filter = document.getElementById('txFilterType')?.value || 'all';
-  document.getElementById('allTxList').innerHTML = curTx.filter(t => filter === 'all' ? true : t.type === filter).map(renderTxRow).join('') || '<p style="color:var(--muted);font-size:13px;">कुनै रेकर्ड छैन।</p>';
+  const allTxEl = document.getElementById('allTxList');
+  if (allTxEl) {
+    allTxEl.innerHTML = curTx.filter(t => filter === 'all' ? true : t.type === filter).map(renderTxRow).join('') || '<p style="color:var(--muted);font-size:13px;">कुनै रेकर्ड छैन।</p>';
+  }
 
-  document.getElementById('accountsDetailList').innerHTML = curAccs.map(a => `
-    <div class="card clickable-card" onclick="openAccountStatementModal('${a.id}')">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <div style="flex:1;">
-          <strong style="font-size:15px;">${a.name}</strong>
-          <div style="font-size:11px;color:var(--muted);margin-top:2px;">सुरुवाती मौज्दात: ${fmtMoney(a.opening)}</div>
-          <div style="font-size:11px;color:var(--primary);font-weight:600;margin-top:3px;">📄 पूरा स्टेटमेन्ट (कहाँबाट आयो / कता गयो) हेर्नुहोस् ›</div>
-        </div>
-        <div style="text-align:right;">
-          <div class="stat-val">${fmtMoney(getAccountBalance(a.id))}</div>
-          <div class="icon-group" style="justify-content:flex-end;margin-top:6px;" onclick="event.stopPropagation()">
-            <button class="btn btn-outline btn-sm" onclick="openAccountStatementModal('${a.id}')">📄 स्टेटमेन्ट</button>
-            <button class="icon-btn edit" onclick="openEditAccountModal('${a.id}')">✏️</button>
-            <button class="icon-btn del" onclick="deleteAccount('${a.id}')">🗑️</button>
+  const accDetEl = document.getElementById('accountsDetailList');
+  if (accDetEl) {
+    accDetEl.innerHTML = curAccs.map(a => `
+      <div class="card clickable-card" onclick="openAccountStatementModal('${a.id}')">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div style="flex:1;">
+            <strong style="font-size:15px;">${a.name}</strong>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">सुरुवाती मौज्दात: ${fmtMoney(a.opening)}</div>
+            <div style="font-size:11px;color:var(--primary);font-weight:600;margin-top:3px;">📄 पूरा स्टेटमेन्ट (कहाँबाट आयो / कता गयो) हेर्नुहोस् ›</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="stat-val">${fmtMoney(getAccountBalance(a.id))}</div>
+            <div class="icon-group" style="justify-content:flex-end;margin-top:6px;" onclick="event.stopPropagation()">
+              <button class="btn btn-outline btn-sm" onclick="openAccountStatementModal('${a.id}')">📄 स्टेटमेन्ट</button>
+              <button class="icon-btn edit" onclick="openEditAccountModal('${a.id}')">✏️</button>
+              <button class="icon-btn del" onclick="deleteAccount('${a.id}')">🗑️</button>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  `).join('');
+    `).join('');
+  }
 
   renderPersonsTab();
   renderLoansTab();
@@ -1487,8 +1514,17 @@ function deleteHistoryEntry(loanId, histId) {
 
 const ALL_TABS = ['home', 'persons', 'loans', 'tx', 'accounts', 'settings'];
 function switchTab(tab) {
-  ALL_TABS.forEach(t => { document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab); document.getElementById('nav-' + t)?.classList.toggle('active', t === tab); });
-  if (tab === 'loans') { window.onAsOfChange = function(ad) { state.asOfDate = ad; renderAll(); }; renderDualDatePicker('asOfDatePicker', state.asOfDate, 'onAsOfChange'); }
+  if (!ALL_TABS.includes(tab)) return;
+  ALL_TABS.forEach(t => {
+    const tabEl = document.getElementById('tab-' + t);
+    const navEl = document.getElementById('nav-' + t);
+    if (tabEl) tabEl.classList.toggle('hidden', t !== tab);
+    if (navEl) navEl.classList.toggle('active', t === tab);
+  });
+  if (tab === 'loans') {
+    window.onAsOfChange = function(ad) { state.asOfDate = ad; renderAll(); };
+    renderDualDatePicker('asOfDatePicker', state.asOfDate, 'onAsOfChange');
+  }
   renderAll();
 }
 
