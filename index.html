@@ -50,7 +50,7 @@
     position: sticky; top: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center;
     box-shadow: 0 2px 8px rgba(0,0,0,0.12);
   }
-  .brand-row { display: flex; align-items: center; gap: 10px; }
+  .brand-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
   .app-logo-badge {
     width: 38px; height: 38px; border-radius: 10px;
     background: linear-gradient(135deg, #059669, #047857);
@@ -66,8 +66,9 @@
     color: #fff; font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 999px;
     letter-spacing: 0.2px;
   }
-  .header small { font-size: 11px; opacity: 0.92; display: block; }
-  .top-actions { display: flex; gap: 6px; align-items: center; }
+  .header small { font-size: 11px; opacity: 0.94; display: block; margin-top: 2px; }
+  .user-sub { font-weight: 600; color: #fde68a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
+  .top-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
   .pill-btn {
     background: rgba(255,255,255,0.2); border: none; color: #fff; padding: 5px 10px;
     border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer;
@@ -76,6 +77,9 @@
   .card {
     background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
     padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .auth-gate-card {
+    text-align: center; padding: 28px 18px; margin-top: 16px;
   }
   .clickable-card { cursor: pointer; }
   .person-row-card {
@@ -221,13 +225,14 @@
         <rect x="25" y="43" width="21" height="4" rx="2" fill="#10b981"/>
       </svg>
     </div>
-    <div>
+    <div style="min-width:0;">
       <div class="title-line">
         <h1>मेरो खाता (Mero Khata)</h1>
-        <span class="version-pill" id="appVersionBadge">v1.0.1</span>
+        <span class="version-pill" id="appVersionBadge">v1.0.4</span>
       </div>
+      <small class="user-sub" id="activeUserBanner">🔒 साइन-इन भएको छैन</small>
       <small id="todayBsDisplay">आजको मिति लोड हुँदैछ...</small>
-      <small id="cloudStatusBar">☁️ Cloud: Local मात्र</small>
+      <small id="cloudStatusBar">☁️ Cloud: Sign In आवश्यक</small>
     </div>
   </div>
   <div class="top-actions">
@@ -238,193 +243,205 @@
 </div>
 
 <div class="container">
-  <div id="tab-home">
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span class="stat-label">कुल उपलब्ध मौज्दात (बैंक + नगद)</span>
-        <span class="badge badge-green" id="activeCurrTag">NPR</span>
-      </div>
-      <div class="stat-val" style="font-size:24px;margin:6px 0 12px;" id="totalBalance">रु. 0</div>
-      <div class="grid-2">
-        <div class="stat-box">
-          <div class="stat-label">पाउनुपर्ने सावाँ (Receivable)</div>
-          <div class="stat-val green" id="totalReceivable">रु. 0</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">तिर्नुपर्ने सावाँ (Payable)</div>
-          <div class="stat-val red" id="totalPayable">रु. 0</div>
-        </div>
-      </div>
-      <div class="grid-2" style="margin-top:8px;">
-        <div class="stat-box">
-          <div class="stat-label">पाउनुपर्ने पाकेको ब्याज</div>
-          <div class="stat-val green" id="totalAccruedIn">रु. 0</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">तिर्नुपर्ने पाकेको ब्याज</div>
-          <div class="stat-val amber" id="totalAccruedOut">रु. 0</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="grid-2" style="margin-bottom:12px;">
-      <button class="btn btn-green" onclick="openTxModal('income')">+ आम्दानी (Income)</button>
-      <button class="btn btn-red" onclick="openTxModal('expense')">- खर्च (Expense)</button>
-    </div>
-    <div class="grid-2" style="margin-bottom:12px;">
-      <button class="btn btn-primary" onclick="openLoanModal('given')">↗ दिएको (सापटी / ब्याज)</button>
-      <button class="btn btn-amber" onclick="openLoanModal('taken')">↙ लिएको (सापटी / ब्याज)</button>
-    </div>
-
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <div>
-          <strong>खाताहरूको मौज्दात (Accounts)</strong>
-          <div style="font-size:11px;color:var(--muted);">कुनै खातामा थिचेर त्यसको स्टेटमेन्ट हेर्नुहोस्</div>
-        </div>
-        <button class="btn btn-outline btn-sm" onclick="switchTab('accounts')">व्यवस्थापन</button>
-      </div>
-      <div id="homeAccountsList"></div>
-    </div>
-
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <strong>पछिल्ला कारोबारहरू</strong>
-        <button class="btn btn-outline btn-sm" onclick="switchTab('tx')">सबै हेर्नुहोस्</button>
-      </div>
-      <div id="homeRecentTx"></div>
-    </div>
+  <div id="guestSignInGate" class="card auth-gate-card">
+    <div style="font-size:34px;margin-bottom:8px;">🔐</div>
+    <h2 style="margin:0 0 6px;font-size:18px;">Google बाट Sign In गर्नुहोस्</h2>
+    <p style="margin:0 0 14px;color:var(--muted);font-size:13px;">
+      आफ्नो खाताको हिसाब हेर्न Google बाट साइन-इन गर्नुहोस्।
+    </p>
+    <button class="btn btn-primary btn-block" onclick="signInWithGoogle()">🔐 Google बाट Sign In गर्नुहोस्</button>
+    <p id="gateStatusNote" style="margin:10px 0 0;font-size:11px;color:var(--muted);"></p>
   </div>
 
-  <div id="tab-persons" class="hidden">
-    <div id="personsListView">
+  <div id="authenticatedAppContent" class="hidden">
+    <div id="tab-home">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="stat-label">कुल उपलब्ध मौज्दात (बैंक + नगद)</span>
+          <span class="badge badge-green" id="activeCurrTag">NPR</span>
+        </div>
+        <div class="stat-val" style="font-size:24px;margin:6px 0 12px;" id="totalBalance">रु. 0</div>
+        <div class="grid-2">
+          <div class="stat-box">
+            <div class="stat-label">पाउनुपर्ने सावाँ (Receivable)</div>
+            <div class="stat-val green" id="totalReceivable">रु. 0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">तिर्नुपर्ने सावाँ (Payable)</div>
+            <div class="stat-val red" id="totalPayable">रु. 0</div>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:8px;">
+          <div class="stat-box">
+            <div class="stat-label">पाउनुपर्ने पाकेको ब्याज</div>
+            <div class="stat-val green" id="totalAccruedIn">रु. 0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">तिर्नुपर्ने पाकेको ब्याज</div>
+            <div class="stat-val amber" id="totalAccruedOut">रु. 0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:12px;">
+        <button class="btn btn-green" onclick="openTxModal('income')">+ आम्दानी (Income)</button>
+        <button class="btn btn-red" onclick="openTxModal('expense')">- खर्च (Expense)</button>
+      </div>
+      <div class="grid-2" style="margin-bottom:12px;">
+        <button class="btn btn-primary" onclick="openLoanModal('given')">↗ दिएको (सापटी / ब्याज)</button>
+        <button class="btn btn-amber" onclick="openLoanModal('taken')">↙ लिएको (सापटी / ब्याज)</button>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <div>
+            <strong>खाताहरूको मौज्दात (Accounts)</strong>
+            <div style="font-size:11px;color:var(--muted);">कुनै खातामा थिचेर त्यसको स्टेटमेन्ट हेर्नुहोस्</div>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="switchTab('accounts')">व्यवस्थापन</button>
+        </div>
+        <div id="homeAccountsList"></div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong>पछिल्ला कारोबारहरू</strong>
+          <button class="btn btn-outline btn-sm" onclick="switchTab('tx')">सबै हेर्नुहोस्</button>
+        </div>
+        <div id="homeRecentTx"></div>
+      </div>
+    </div>
+
+    <div id="tab-persons" class="hidden">
+      <div id="personsListView">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <strong>व्यक्तिहरूको लिस्ट</strong>
+              <div style="font-size:11px;color:var(--muted);">कुनै व्यक्तिमा थिचेर भित्र पस्नुहोस् र कारोबार गर्नुहोस्</div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="openPersonModal()">+ नयाँ व्यक्ति</button>
+          </div>
+          <input type="text" id="personSearchInput" placeholder="व्यक्तिको नाम वा फोन खोज्नुहोस्..." oninput="renderPersonsListView()" style="margin-top:10px;">
+        </div>
+        <div id="personsDirectoryList"></div>
+      </div>
+      <div id="personDetailView" class="hidden">
+        <div id="personWorkspaceContent"></div>
+      </div>
+    </div>
+
+    <div id="tab-loans" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <strong>लेनदेन तथा ब्याज हिसाब</strong>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-primary btn-sm" onclick="openLoanModal('given')">+ दिएको</button>
+            <button class="btn btn-amber btn-sm" onclick="openLoanModal('taken')">+ लिएको</button>
+          </div>
+        </div>
+        <label>ब्याज हिसाब हेर्ने मिति (As of Date - वि.सं. २०७० देखि / AD)</label>
+        <div id="asOfDatePicker"></div>
+        <div class="grid-2" style="margin-top:10px;">
+          <select id="loanDirFilter" onchange="renderLoansTab()">
+            <option value="all">सबै लेनदेन (दिएको + लिएको)</option>
+            <option value="given">दिएको मात्र (पाउनुपर्ने)</option>
+            <option value="taken">लिएको मात्र (तिर्नुपर्ने)</option>
+          </select>
+          <select id="loanInterestFilter" onchange="renderLoansTab()">
+            <option value="all">सबै खाता (ब्याजसहित + बिना ब्याज)</option>
+            <option value="interest_only">ब्याज लाग्ने खाता मात्र</option>
+            <option value="no_interest">बिना ब्याज सापटी मात्र</option>
+          </select>
+        </div>
+      </div>
+      <div id="allLoansLedgerList"></div>
+    </div>
+
+    <div id="tab-tx" class="hidden">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong>आम्दानी / खर्च विवरण</strong>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-green btn-sm" onclick="openTxModal('income')">+ आम्दानी</button>
+            <button class="btn btn-red btn-sm" onclick="openTxModal('expense')">- खर्च</button>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <div class="stat-box">
+            <div class="stat-label">कुल आम्दानी</div>
+            <div class="stat-val green" id="sumIncome">रु. 0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">कुल खर्च</div>
+            <div class="stat-val red" id="sumExpense">रु. 0</div>
+          </div>
+        </div>
+        <select id="txFilterType" onchange="renderAll()">
+          <option value="all">सबै कारोबार (आम्दानी + खर्च)</option>
+          <option value="income">आम्दानी मात्र</option>
+          <option value="expense">खर्च मात्र</option>
+        </select>
+      </div>
+      <div class="card" id="allTxList"></div>
+    </div>
+
+    <div id="tab-accounts" class="hidden">
       <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
           <div>
-            <strong>व्यक्तिहरूको लिस्ट</strong>
-            <div style="font-size:11px;color:var(--muted);">कुनै व्यक्तिमा थिचेर भित्र पस्नुहोस् र कारोबार गर्नुहोस्</div>
+            <strong>बैंक तथा नगद खाताहरू</strong>
+            <div style="font-size:11px;color:var(--muted);">सबै कारोबारहरू हेर्नुहोस्</div>
           </div>
-          <button class="btn btn-primary btn-sm" onclick="openPersonModal()">+ नयाँ व्यक्ति</button>
-        </div>
-        <input type="text" id="personSearchInput" placeholder="व्यक्तिको नाम वा फोन खोज्नुहोस्..." oninput="renderPersonsListView()" style="margin-top:10px;">
-      </div>
-      <div id="personsDirectoryList"></div>
-    </div>
-    <div id="personDetailView" class="hidden">
-      <div id="personWorkspaceContent"></div>
-    </div>
-  </div>
-
-  <div id="tab-loans" class="hidden">
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-        <strong>लेनदेन तथा ब्याज हिसाब</strong>
-        <div style="display:flex;gap:6px;">
-          <button class="btn btn-primary btn-sm" onclick="openLoanModal('given')">+ दिएको</button>
-          <button class="btn btn-amber btn-sm" onclick="openLoanModal('taken')">+ लिएको</button>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-outline btn-sm" onclick="openTransferModal()">⇄ ट्रान्सफर</button>
+            <button class="btn btn-primary btn-sm" onclick="openAccountModal()">+ नयाँ खाता</button>
+          </div>
         </div>
       </div>
-      <label>ब्याज हिसाब हेर्ने मिति (As of Date - वि.सं. २०७० देखि / AD)</label>
-      <div id="asOfDatePicker"></div>
-      <div class="grid-2" style="margin-top:10px;">
-        <select id="loanDirFilter" onchange="renderLoansTab()">
-          <option value="all">सबै लेनदेन (दिएको + लिएको)</option>
-          <option value="given">दिएको मात्र (पाउनुपर्ने)</option>
-          <option value="taken">लिएको मात्र (तिर्नुपर्ने)</option>
-        </select>
-        <select id="loanInterestFilter" onchange="renderLoansTab()">
-          <option value="all">सबै खाता (ब्याजसहित + बिना ब्याज)</option>
-          <option value="interest_only">ब्याज लाग्ने खाता मात्र</option>
-          <option value="no_interest">बिना ब्याज सापटी मात्र</option>
-        </select>
-      </div>
+      <div id="accountsDetailList"></div>
     </div>
-    <div id="allLoansLedgerList"></div>
-  </div>
 
-  <div id="tab-tx" class="hidden">
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <strong>आम्दानी / खर्च विवरण</strong>
-        <div style="display:flex;gap:6px;">
-          <button class="btn btn-green btn-sm" onclick="openTxModal('income')">+ आम्दानी</button>
-          <button class="btn btn-red btn-sm" onclick="openTxModal('expense')">- खर्च</button>
+    <div id="tab-settings" class="hidden">
+      <div class="card">
+        <strong>☁️ Cloud Sync (Google Account + Firestore)</strong>
+        <p style="font-size:12px;color:var(--muted);" id="authAccountInfo">अवस्था: Google खाताबाट साइन-इन भएको छैन।</p>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <button class="btn btn-primary" onclick="signInWithGoogle()">🔐 Google बाट Sign In</button>
+          <button class="btn btn-outline" onclick="signOutGoogle()">Sign Out</button>
+        </div>
+        <div class="grid-2">
+          <button class="btn btn-green" onclick="pushToCloud(false)">⬆️ Cloud मा पठाउनुहोस्</button>
+          <button class="btn btn-amber" onclick="pullFromCloud(false)">⬇️ Cloud बाट तान्नुहोस्</button>
         </div>
       </div>
-      <div class="grid-2" style="margin-bottom:10px;">
-        <div class="stat-box">
-          <div class="stat-label">कुल आम्दानी</div>
-          <div class="stat-val green" id="sumIncome">रु. 0</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">कुल खर्च</div>
-          <div class="stat-val red" id="sumExpense">रु. 0</div>
-        </div>
-      </div>
-      <select id="txFilterType" onchange="renderAll()">
-        <option value="all">सबै कारोबार (आम्दानी + खर्च)</option>
-        <option value="income">आम्दानी मात्र</option>
-        <option value="expense">खर्च मात्र</option>
-      </select>
-    </div>
-    <div class="card" id="allTxList"></div>
-  </div>
 
-  <div id="tab-accounts" class="hidden">
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <div>
-          <strong>बैंक तथा नगद खाताहरू</strong>
-          <div style="font-size:11px;color:var(--muted);">कुनै खातामा क्लिक गरेर रकम कहाँबाट आयो / कता गयो हेर्नुहोस्</div>
-        </div>
-        <div style="display:flex;gap:6px;">
-          <button class="btn btn-outline btn-sm" onclick="openTransferModal()">⇄ ट्रान्सफर</button>
-          <button class="btn btn-primary btn-sm" onclick="openAccountModal()">+ नयाँ खाता</button>
+      <div class="card">
+        <strong>सुरक्षा (PIN Lock)</strong>
+        <p style="font-size:12px;color:var(--muted);">एप खोल्दा ४-अङ्कको PIN माग्ने बनाउनुहोस्।</p>
+        <div class="grid-2">
+          <input type="password" id="newPinInput" maxlength="4" inputmode="numeric" placeholder="नयाँ ४-अङ्कको PIN">
+          <button class="btn btn-primary" onclick="savePin()">PIN सेभ / हटाउनुहोस्</button>
         </div>
       </div>
-    </div>
-    <div id="accountsDetailList"></div>
-  </div>
 
-  <div id="tab-settings" class="hidden">
-    <div class="card">
-      <strong>☁️ Cloud Sync (Google Account + Firestore)</strong>
-      <p style="font-size:12px;color:var(--muted);" id="authAccountInfo">अवस्था: Google खाताबाट साइन-इन भएको छैन।</p>
-      <div class="grid-2" style="margin-bottom:8px;">
-        <button class="btn btn-primary" onclick="signInWithGoogle()">🔐 Google बाट Sign In</button>
-        <button class="btn btn-outline" onclick="signOutGoogle()">Sign Out</button>
+      <div class="card">
+        <strong>डेटा ब्याकअप र Excel (CSV)</strong>
+        <p style="font-size:12px;color:var(--muted);">नियमित ब्याकअप डाउनलोड गरेर सुरक्षित राख्नुहोस्।</p>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <button class="btn btn-green" onclick="exportCSV()">📊 Excel (CSV) डाउनलोड</button>
+          <button class="btn btn-primary" onclick="exportJSON()">💾 JSON ब्याकअप</button>
+        </div>
+        <label>JSON ब्याकअप फाइलबाट Restore गर्नुहोस्:</label>
+        <input type="file" accept=".json" onchange="importJSON(event)">
       </div>
-      <div class="grid-2">
-        <button class="btn btn-green" onclick="pushToCloud(false)">⬆️ Cloud मा पठाउनुहोस्</button>
-        <button class="btn btn-amber" onclick="pullFromCloud(false)">⬇️ Cloud बाट तान्नुहोस्</button>
-      </div>
-    </div>
 
-    <div class="card">
-      <strong>सुरक्षा (PIN Lock)</strong>
-      <p style="font-size:12px;color:var(--muted);">एप खोल्दा ४-अङ्कको PIN माग्ने बनाउनुहोस्।</p>
-      <div class="grid-2">
-        <input type="password" id="newPinInput" maxlength="4" inputmode="numeric" placeholder="नयाँ ४-अङ्कको PIN">
-        <button class="btn btn-primary" onclick="savePin()">PIN सेभ / हटाउनुहोस्</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <strong>डेटा ब्याकअप र Excel (CSV)</strong>
-      <p style="font-size:12px;color:var(--muted);">सबै डेटा तपाईंको फोनमै सुरक्षित छ। नियमित ब्याकअप डाउनलोड गर्नुहोस्।</p>
-      <div class="grid-2" style="margin-bottom:8px;">
-        <button class="btn btn-green" onclick="exportCSV()">📊 Excel (CSV) डाउनलोड</button>
-        <button class="btn btn-primary" onclick="exportJSON()">💾 JSON ब्याकअप</button>
-      </div>
-      <label>JSON ब्याकअप फाइलबाट Restore गर्नुहोस्:</label>
-      <input type="file" accept=".json" onchange="importJSON(event)">
-    </div>
-
-    <div class="card">
-      <strong>नमुना डेटा / रिसेट</strong>
-      <div class="grid-2" style="margin-top:8px;">
-        <button class="btn btn-outline" onclick="loadSampleData()">नमुना डेटा राख्नुहोस्</button>
-        <button class="btn btn-red" onclick="resetAllData()">सबै डेटा मेटाउनुहोस्</button>
+      <div class="card">
+        <strong>नमुना डेटा / रिसेट</strong>
+        <div class="grid-2" style="margin-top:8px;">
+          <button class="btn btn-outline" onclick="loadSampleData()">नमुना डेटा राख्नुहोस्</button>
+          <button class="btn btn-red" onclick="resetAllData()">सबै डेटा मेटाउनुहोस्</button>
+        </div>
       </div>
     </div>
   </div>
@@ -448,7 +465,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
 <script>
-const APP_VERSION = "v1.0.1";
+const APP_VERSION = "v1.0.4";
 
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyBNxoA4JlyVmQBshp09Fcg3diPtAx4N4AY",
@@ -460,10 +477,45 @@ const FIREBASE_CONFIG = {
   measurementId: "G-5VCXTMGZ84"
 };
 
+const SESSION_KEY = 'mero_khata_last_session';
+
 let auth = null;
 let db = null;
 let currentUser = null;
 let firebaseReady = false;
+let explicitSignedOut = false;
+
+function getUserStorageKey(uid) {
+  return `mero_khata_user_${uid}`;
+}
+
+function saveLastSession(user) {
+  if (!user || !user.uid) return;
+  try {
+    localStorage.setItem(SESSION_KEY, JSON.stringify({
+      uid: user.uid,
+      email: user.email || '',
+      displayName: user.displayName || ''
+    }));
+  } catch (e) {}
+}
+
+function getLastSession() {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed && parsed.uid ? parsed : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function clearLastSession() {
+  try {
+    localStorage.removeItem(SESSION_KEY);
+  } catch (e) {}
+}
 
 function updateCloudBar(text) {
   const el = document.getElementById('cloudStatusBar');
@@ -472,22 +524,87 @@ function updateCloudBar(text) {
 
 function updateAuthUI() {
   const info = document.getElementById('authAccountInfo');
-  if (!info) return;
-  if (!firebaseReady) {
-    info.innerText = 'अवस्था: Firebase config राख्न बाँकी छ (Local मोड सक्रिय)।';
-    updateCloudBar('☁️ Cloud: Local मात्र');
+  const banner = document.getElementById('activeUserBanner');
+  const gate = document.getElementById('guestSignInGate');
+  const appBody = document.getElementById('authenticatedAppContent');
+  const gateNote = document.getElementById('gateStatusNote');
+  const bottomNav = document.querySelector('.nav');
+
+  if (currentUser) {
+    const label = currentUser.email || currentUser.displayName || currentUser.uid;
+    if (info) info.innerText = `साइन-इन भएको खाता: ${label}${navigator.onLine ? '' : ' (Offline मोड)'}`;
+    if (banner) banner.innerText = `👤 ${label}`;
+    if (gateNote) gateNote.innerText = '';
+    updateCloudBar(navigator.onLine ? `☁️ Cloud: ${label}` : `📴 Offline: ${label}`);
+    if (gate) gate.classList.add('hidden');
+    if (appBody) appBody.classList.remove('hidden');
+    if (bottomNav) bottomNav.classList.remove('hidden');
     return;
   }
-  if (currentUser) {
-    info.innerText = `साइन-इन भएको खाता: ${currentUser.email || currentUser.uid}`;
-    updateCloudBar(`☁️ Cloud: ${currentUser.email || 'Connected'}`);
-  } else {
-    info.innerText = 'अवस्था: Google खाताबाट साइन-इन भएको छैन। Sync गर्न माथि Sign In थिच्नुहोस्।';
-    updateCloudBar('☁️ Cloud: Sign In आवश्यक');
+
+  if (info) info.innerText = 'अवस्था: साइन-आउट छ। फ्रन्टमा Google Sign-In डिस्प्ले मात्र देखाइएको छ।';
+  if (banner) banner.innerText = '🔒 साइन-इन भएको छैन';
+  if (gateNote) {
+    gateNote.innerText = firebaseReady
+      ? ''
+      : 'Firebase सुरु भएको छैन। Authorized domains मा यो वेबसाइट थपिएको जाँच्नुहोस्।';
   }
+  updateCloudBar('☁️ Cloud: Sign In आवश्यक');
+  if (gate) gate.classList.remove('hidden');
+  if (appBody) appBody.classList.add('hidden');
+  if (bottomNav) bottomNav.classList.add('hidden');
+}
+
+function loadUserLocalState(uid) {
+  const base = defaultState();
+  if (!uid) {
+    state = base;
+    document.body.classList.remove('dark');
+    return;
+  }
+  const raw = localStorage.getItem(getUserStorageKey(uid));
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        state = Object.assign(base, parsed);
+        if (!Array.isArray(state.accounts) || state.accounts.length === 0) state.accounts = base.accounts;
+        if (!Array.isArray(state.transactions)) state.transactions = [];
+        if (!Array.isArray(state.persons)) state.persons = [];
+        if (!Array.isArray(state.loans)) state.loans = [];
+      }
+    } catch (e) {
+      state = base;
+    }
+  } else {
+    state = base;
+  }
+  state.asOfDate = todayAd();
+  if (state.dark) document.body.classList.add('dark');
+  else document.body.classList.remove('dark');
+}
+
+function activateSessionUser(userObj, triggerPin) {
+  currentUser = userObj;
+  saveLastSession(userObj);
+  loadUserLocalState(userObj.uid);
+  updateAuthUI();
+  if (triggerPin) checkPinOnStart();
+  renderAll();
 }
 
 function initFirebaseAuthSync() {
+  const savedSession = getLastSession();
+  if (savedSession) {
+    explicitSignedOut = false;
+    activateSessionUser(savedSession, true);
+  } else {
+    currentUser = null;
+    state = defaultState();
+    updateAuthUI();
+    renderAll();
+  }
+
   try {
     if (!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.startsWith('YOUR_')) {
       firebaseReady = false;
@@ -505,10 +622,27 @@ function initFirebaseAuthSync() {
     firebaseReady = true;
 
     auth.onAuthStateChanged(async (user) => {
-      currentUser = user || null;
-      updateAuthUI();
-      if (currentUser && navigator.onLine) {
-        await pullFromCloud(true);
+      if (user) {
+        explicitSignedOut = false;
+        const shouldShowPin = !currentUser || currentUser.uid !== user.uid;
+        activateSessionUser({
+          uid: user.uid,
+          email: user.email || '',
+          displayName: user.displayName || ''
+        }, shouldShowPin);
+        if (navigator.onLine) {
+          await pullFromCloud(true);
+        }
+      } else {
+        if (explicitSignedOut || !getLastSession()) {
+          currentUser = null;
+          state = defaultState();
+          document.getElementById('pinScreen')?.classList.add('hidden');
+          updateAuthUI();
+          renderAll();
+        } else if (currentUser && !navigator.onLine) {
+          updateAuthUI();
+        }
       }
     });
   } catch (e) {
@@ -519,9 +653,13 @@ function initFirebaseAuthSync() {
 }
 
 async function signInWithGoogle() {
-  if (!firebaseReady || !auth) return alert('पहिले FIREBASE_CONFIG मा आफ्नो Firebase विवरण राख्नुहोस्।');
+  if (!firebaseReady || !auth) {
+    return alert('Firebase सुरु हुन सकेन। Firebase Console मा Authorized domains जाँच्नुहोस्।');
+  }
   try {
+    explicitSignedOut = false;
     const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
     await auth.signInWithPopup(provider);
   } catch (e) {
     alert('Google Sign-In सफल भएन: ' + (e.message || e));
@@ -529,22 +667,44 @@ async function signInWithGoogle() {
 }
 
 async function signOutGoogle() {
-  if (!firebaseReady || !auth) return;
-  await auth.signOut();
+  explicitSignedOut = true;
+  clearLastSession();
+  currentUser = null;
+  state = defaultState();
+  document.body.classList.remove('dark');
+  document.getElementById('pinScreen')?.classList.add('hidden');
+  if (firebaseReady && auth) {
+    try {
+      await auth.signOut();
+    } catch (e) {
+      console.error('Sign out error:', e);
+    }
+  }
+  updateAuthUI();
+  renderAll();
 }
 
 async function pushToCloud(silent = false) {
-  if (!firebaseReady || !db || !currentUser) {
-    if (!silent) alert('Cloud मा पठाउन पहिले सेटिङ्समा Google बाट Sign In गर्नुहोस्।');
+  if (!currentUser) {
+    if (!silent) alert('Cloud मा पठाउन पहिले Google बाट Sign In गर्नुहोस्।');
+    return;
+  }
+  if (!navigator.onLine) {
+    updateCloudBar('📴 Offline (Local मा सेभ छ)');
+    if (!silent) alert('अहिले इन्टरनेट छैन। डेटा फोनमै सुरक्षित छ; नेट आएपछि Sync हुनेछ।');
+    return;
+  }
+  if (!firebaseReady || !db || !auth?.currentUser) {
+    if (!silent) alert('Cloud Sync का लागि इन्टरनेट जोडेर फेरि प्रयास गर्नुहोस्।');
     return;
   }
   try {
     updateCloudBar('⬆️ Cloud मा पठाइँदैछ...');
-    await db.collection('mero_khata_users').doc(currentUser.uid).collection('ledger').doc('main').set({
+    await db.collection('mero_khata_users').doc(auth.currentUser.uid).collection('ledger').doc('main').set({
       payload: JSON.stringify(state),
       updatedAt: Number(state.updatedAt || Date.now()),
       appVersion: APP_VERSION,
-      email: currentUser.email || ''
+      email: auth.currentUser.email || ''
     }, { merge: true });
     updateCloudBar(`☁️ Sync भयो (${new Date().toLocaleTimeString()})`);
   } catch (e) {
@@ -555,15 +715,24 @@ async function pushToCloud(silent = false) {
 }
 
 async function pullFromCloud(silent = false) {
-  if (!firebaseReady || !db || !currentUser) {
-    if (!silent) alert('Cloud बाट तान्न पहिले सेटिङ्समा Google बाट Sign In गर्नुहोस्।');
+  if (!currentUser) {
+    if (!silent) alert('Cloud बाट तान्न पहिले Google बाट Sign In गर्नुहोस्।');
+    return;
+  }
+  if (!navigator.onLine) {
+    updateCloudBar('📴 Offline (Local डेटा सक्रिय)');
+    if (!silent) alert('अहिले इन्टरनेट छैन। फोनमा रहेको पछिल्लो डेटा देखाइएको छ।');
+    return;
+  }
+  if (!firebaseReady || !db || !auth?.currentUser) {
+    if (!silent) alert('Cloud बाट तान्न इन्टरनेट जोडेर प्रयास गर्नुहोस्।');
     return;
   }
   try {
     updateCloudBar('⬇️ Cloud बाट तानिँदैछ...');
-    const snap = await db.collection('mero_khata_users').doc(currentUser.uid).collection('ledger').doc('main').get();
+    const snap = await db.collection('mero_khata_users').doc(auth.currentUser.uid).collection('ledger').doc('main').get();
     if (!snap.exists) {
-      updateCloudBar('☁️ Cloud खाली छ (पहिले पठाउनुहोस्)');
+      updateCloudBar('☁️ Cloud खाली छ (नयाँ खाता)');
       return;
     }
     const data = snap.data();
@@ -572,7 +741,7 @@ async function pullFromCloud(silent = false) {
     if (data.payload && remoteTs >= localTs) {
       const parsed = JSON.parse(data.payload);
       state = Object.assign(defaultState(), parsed, { updatedAt: remoteTs });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(getUserStorageKey(auth.currentUser.uid), JSON.stringify(state));
       if (state.dark) document.body.classList.add('dark');
       else document.body.classList.remove('dark');
       renderAll();
@@ -588,9 +757,13 @@ async function pullFromCloud(silent = false) {
 }
 
 async function manualCloudSync() {
-  if (!firebaseReady || !currentUser) {
-    switchTab('settings');
-    alert('सेटिङ्सबाट Google खातामा Sign In गरेपछि Cloud Sync सुरु हुन्छ।');
+  if (!currentUser) {
+    alert('पहिले Google बाट Sign In गर्नुहोस्।');
+    return;
+  }
+  if (!navigator.onLine) {
+    updateCloudBar('📴 Offline (Local मा सेभ छ)');
+    alert('अहिले इन्टरनेट छैन। तपाईंको लोकल हिसाब सुरक्षित छ; नेट आएपछि Sync गर्नुहोस्।');
     return;
   }
   await pullFromCloud(true);
@@ -719,19 +892,6 @@ function getPickerAd(id) {
   return el ? el.value : todayAd();
 }
 
-const STORAGE_KEY = 'mero_khata_v12_stable';
-const LEGACY_KEYS = [
-  'mero_khata_v11_account_statement',
-  'mero_khata_v10_green_ledger_icon',
-  'mero_khata_v9_coin_icon',
-  'mero_khata_v8_compact_nav',
-  'mero_khata_v7_person_workspace',
-  'mero_khata_v6_person_report',
-  'mero_khata_v5_crud_icons',
-  'mero_khata_v4_bs2070',
-  'mero_khata_v3_bs'
-];
-
 function defaultState() {
   return {
     currency: 'NPR',
@@ -754,39 +914,14 @@ function defaultState() {
 
 let state = defaultState();
 
-function loadState() {
-  const base = defaultState();
-  let raw = localStorage.getItem(STORAGE_KEY);
-  if (!raw) {
-    for (const k of LEGACY_KEYS) {
-      const candidate = localStorage.getItem(k);
-      if (candidate) { raw = candidate; break; }
-    }
-  }
-  if (raw) {
-    try {
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object') {
-        state = Object.assign(base, parsed);
-        if (!Array.isArray(state.accounts) || state.accounts.length === 0) state.accounts = base.accounts;
-        if (!Array.isArray(state.transactions)) state.transactions = [];
-        if (!Array.isArray(state.persons)) state.persons = [];
-        if (!Array.isArray(state.loans)) state.loans = [];
-      }
-    } catch (e) { state = base; }
-  } else {
-    state = base;
-  }
-  state.asOfDate = todayAd();
-  if (state.dark) document.body.classList.add('dark');
-  else document.body.classList.remove('dark');
-}
-
 function saveState() {
+  if (!currentUser) return;
   state.updatedAt = Date.now();
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  try {
+    localStorage.setItem(getUserStorageKey(currentUser.uid), JSON.stringify(state));
+  } catch (e) {}
   renderAll();
-  if (firebaseReady && currentUser && navigator.onLine) {
+  if (firebaseReady && navigator.onLine) {
     pushToCloud(true);
   }
 }
@@ -922,7 +1057,7 @@ function openAccountStatementModal(accId) {
 
   openModal(`
     <div class="modal-header">
-      <div><h3>खाता स्टेटमेन्ट (Account Statement)</h3><div style="font-size:11px;color:var(--muted);">कहाँबाट आयो र कता गयो पूरा विवरण</div></div>
+      <div><h3>खाता स्टेटमेन्ट (Account Statement)</h3><div style="font-size:11px;color:var(--muted);">कारोबारहरूको पूरा विवरण</div></div>
       <div class="icon-group no-print">
         <button class="btn btn-primary btn-sm" onclick="window.print()">🖨️ Print / PDF</button>
         <button class="icon-btn" onclick="closeModal()">✕</button>
@@ -945,7 +1080,7 @@ function openAccountStatementModal(accId) {
           </thead>
           <tbody>
             <tr><td>0</td><td>-</td><td><strong>सुरुवाती मौज्दात (Opening Balance)</strong></td><td style="text-align:right;">-</td><td style="text-align:right;">-</td><td style="text-align:right;font-weight:700;">${fmtMoney(acc.opening, acc.currency)}</td></tr>
-            ${rowsHtml || `<tr><td colspan="6" style="text-align:center;color:var(--muted);">यस खातामा हालसम्म कुनै कारोबार दर्ज भएको छैन।</td></tr>`}
+            ${rowsHtml || `<tr><td colspan="6" style="text-align:center;color:var(--muted);">यस खातामा हालसम्म कुनै कारोबार भएको छैन।</td></tr>`}
           </tbody>
         </table>
       </div>
@@ -1035,7 +1170,7 @@ function renderAll() {
   if (homeAccsEl) {
     homeAccsEl.innerHTML = curAccs.map(a => `
       <div class="list-item" style="cursor:pointer;" onclick="openAccountStatementModal('${a.id}')">
-        <div><strong>${a.name}</strong><div style="font-size:11px;color:var(--primary);">स्टेटमेन्ट हेर्न थिच्नुहोस् ›</div></div>
+        <div><strong>${a.name}</strong><div style="font-size:11px;color:var(--primary);">कारोबारहरू हेर्न थिच्नुहोस् ›</div></div>
         <div style="font-weight:700;">${fmtMoney(getAccountBalance(a.id))}</div>
       </div>
     `).join('') || '<p style="color:var(--muted);font-size:13px;">कुनै खाता छैन।</p>';
@@ -1068,7 +1203,7 @@ function renderAll() {
           <div style="flex:1;">
             <strong style="font-size:15px;">${a.name}</strong>
             <div style="font-size:11px;color:var(--muted);margin-top:2px;">सुरुवाती मौज्दात: ${fmtMoney(a.opening)}</div>
-            <div style="font-size:11px;color:var(--primary);font-weight:600;margin-top:3px;">📄 पूरा स्टेटमेन्ट (कहाँबाट आयो / कता गयो) हेर्नुहोस् ›</div>
+            <div style="font-size:11px;color:var(--primary);font-weight:600;margin-top:3px;">📄  सबै कारोबारहरू हेर्नुहोस्›</div>
           </div>
           <div style="text-align:right;">
             <div class="stat-val">${fmtMoney(getAccountBalance(a.id))}</div>
@@ -1533,7 +1668,7 @@ function toggleCurrency() { state.currency = state.currency === 'NPR' ? 'SAR' : 
 function toggleDark() { state.dark = !state.dark; document.body.classList.toggle('dark', state.dark); saveState(); }
 
 let enteredPin = '';
-function checkPinOnStart() { if (state.pin && state.pin.length === 4) document.getElementById('pinScreen').classList.remove('hidden'); }
+function checkPinOnStart() { if (currentUser && state.pin && state.pin.length === 4) document.getElementById('pinScreen').classList.remove('hidden'); }
 function pressPin(num) { if (enteredPin.length >= 4) return; enteredPin += num; updatePinDots(); if (enteredPin.length === 4) { if (enteredPin === state.pin) { document.getElementById('pinScreen').classList.add('hidden'); enteredPin = ''; } else { alert('गलत PIN!'); enteredPin = ''; updatePinDots(); } } }
 function delPin() { enteredPin = enteredPin.slice(0, -1); updatePinDots(); }
 function clearPin() { enteredPin = ''; updatePinDots(); }
@@ -1560,15 +1695,22 @@ function loadSampleData() {
 }
 
 function resetAllData() {
-  if (!confirm('सबै डेटा मेटाउने हो?')) return;
-  localStorage.removeItem(STORAGE_KEY);
-  LEGACY_KEYS.forEach(k => localStorage.removeItem(k));
-  location.reload();
+  if (!currentUser || !confirm('सबै डेटा मेटाउने हो?')) return;
+  localStorage.removeItem(getUserStorageKey(currentUser.uid));
+  state = defaultState();
+  saveState();
 }
 
-loadState();
-checkPinOnStart();
-renderAll();
+window.addEventListener('online', () => {
+  updateAuthUI();
+  if (currentUser && firebaseReady) {
+    pullFromCloud(true);
+  }
+});
+window.addEventListener('offline', () => {
+  updateAuthUI();
+});
+
 initFirebaseAuthSync();
 </script>
 </body>
