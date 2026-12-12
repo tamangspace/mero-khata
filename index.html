@@ -228,7 +228,7 @@
     <div style="min-width:0;">
       <div class="title-line">
         <h1 id="appHeaderTitle">मेरो खाता (Mero Khata)</h1>
-        <span class="version-pill" id="appVersionBadge">v1.0.4</span>
+        <span class="version-pill" id="appVersionBadge">v1.0.5</span>
       </div>
       <small class="user-sub" id="activeUserBanner">🔒 साइन-इन भएको छैन</small>
       <small id="todayBsDisplay">आजको मिति लोड हुँदैछ...</small>
@@ -395,7 +395,7 @@
             <div id="accTabSub" style="font-size:11px;color:var(--muted);">सबै कारोबारहरू हेर्नुहोस्</div>
           </div>
           <div style="display:flex;gap:6px;">
-            <button class="btn btn-outline btn-sm" id="btnOpenTransfer" onclick="openTransferModal()">⇄ ट्रान्सफर</button>
+            <button class="btn btn-outline btn-sm" id="btnOpenTransfer" onclick="openTransferModal()">⇄ खाता ट्रान्सफर</button>
             <button class="btn btn-primary btn-sm" id="btnOpenAddAcc" onclick="openAccountModal()">+ नयाँ खाता</button>
           </div>
         </div>
@@ -591,7 +591,7 @@ const I18N = {
     optTxExpense: "खर्च मात्र",
     accTabTitle: "बैंक तथा नगद खाताहरू",
     accTabSub: "सबै कारोबारहरू हेर्नुहोस्",
-    btnOpenTransfer: "⇄ ट्रान्सफर",
+    btnOpenTransfer: "⇄ खाता ट्रान्सफर",
     btnOpenAddAcc: "+ नयाँ खाता",
     openingBal: "सुरुवाती मौज्दात",
     viewAllTxLink: "📄  सबै कारोबारहरू हेर्नुहोस्›",
@@ -623,8 +623,8 @@ const I18N = {
     navSettings: "सेटिङ्स",
     bsPickerTagLeft: "नेपाली मिति (वि.सं. २०७०–२०९०)",
     bsPickerTagRight: "AD मिति",
-    bsYearSuffix: "",
-    bsDaySuffix: "",
+    bsYearSuffix: "साल",
+    bsDaySuffix: "गते",
     bsPrefix: "वि.सं.",
     unknownAccount: "अज्ञात खाता",
     incomePrefix: "आम्दानी",
@@ -883,7 +883,7 @@ const I18N = {
     optTxExpense: "Expense Only",
     accTabTitle: "Bank & Cash Accounts",
     accTabSub: "View all account transactions",
-    btnOpenTransfer: "⇄ Transfer",
+    btnOpenTransfer: "⇄ Bank Transfer",
     btnOpenAddAcc: "+ New Account",
     openingBal: "Opening Balance",
     viewAllTxLink: "📄 View all transactions ›",
@@ -907,24 +907,24 @@ const I18N = {
     sampleResetTitle: "Sample Data / Reset",
     btnLoadSample: "Load Sample Data",
     btnResetAll: "Delete All Data",
-    navHome: "गृहपृष्ठ",
-    navPersons: "व्यक्तिहरू",
-    navLoans: "लेनदेन",
-    navTx: "आम्दानी/खर्च",
-    navAccounts: "खाताहरू",
-    navSettings: "सेटिङ्स",
+    navHome: "Home",
+    navPersons: "Persons",
+    navLoans: "Loans",
+    navTx: "Income/Exp",
+    navAccounts: "Accounts",
+    navSettings: "Settings",
     bsPickerTagLeft: "Nepali Date (BS 2070–2090)",
     bsPickerTagRight: "AD Date",
-    bsYearSuffix: "",
+    bsYearSuffix: "BS",
     bsDaySuffix: "",
-    bsPrefix: "",
+    bsPrefix: "BS",
     unknownAccount: "Unknown Account",
     incomePrefix: "Income",
     expensePrefix: "Expense",
     sourcePrefix: "Source",
     destPrefix: "Category",
-    transferOutTitle: "Account Transfer (Out)",
-    transferInTitle: "Account Transfer (In)",
+    transferOutTitle: "Bank Transfer (Out)",
+    transferInTitle: "Bank Transfer (In)",
     transferToAcc: "To account",
     transferFromAcc: "From account",
     loanGivenTitle: "Loan / Credit Given",
@@ -981,7 +981,7 @@ const I18N = {
     editTxTitle: "Edit Transaction",
     toAccountLabel: "To Account",
     sameAccTransferAlert: "Cannot transfer to the same account.",
-    txDefaultCat: "Transaction",
+    txDefaultCat: "Bank Transfer",
     confirmDelTx: "Delete this transaction?",
     newAccTitle: "Add New Account",
     accNameLabel: "Account Name",
@@ -991,7 +991,7 @@ const I18N = {
     accNameAlert: "Please enter an account name.",
     editAccTitle: "Edit Account",
     confirmDelAcc: "Delete this account?",
-    transferModalTitle: "Account Transfer",
+    transferModalTitle: "Bank Transfer",
     fromAccountLabel: "From Account",
     transferBtn: "Transfer",
     newPersonTitle: "Add New Person",
@@ -1073,6 +1073,15 @@ function t(key) {
   return (I18N[lang] && Object.prototype.hasOwnProperty.call(I18N[lang], key))
     ? I18N[lang][key]
     : I18N.ne[key];
+}
+
+function localizeTxLabel(rawLabel) {
+  const val = String(rawLabel || '').trim();
+  if (!val) return t('txDefaultCat');
+  if (val === 'खाता ट्रान्सफर' || val === 'Bank Transfer' || val === 'Account Transfer') {
+    return t('transferModalTitle');
+  }
+  return val;
 }
 
 function setLanguage(lang) {
@@ -1710,9 +1719,11 @@ function getAccountStatementEntries(accId) {
   state.transactions.forEach((tr, idx) => {
     const amt = Number(tr.amount || 0);
     if (tr.type === 'income' && tr.accountId === accId) {
-      entries.push({ date: tr.date, order: idx, direction: 'in', amount: amt, title: `${t('incomePrefix')}: ${tr.category || t('incomePrefix')}`, sourceDest: `${t('sourcePrefix')}: ${tr.category || t('incomePrefix')}${tr.note ? ' — ' + tr.note : ''}` });
+      const catLabel = localizeTxLabel(tr.category) || t('incomePrefix');
+      entries.push({ date: tr.date, order: idx, direction: 'in', amount: amt, title: `${t('incomePrefix')}: ${catLabel}`, sourceDest: `${t('sourcePrefix')}: ${catLabel}${tr.note ? ' — ' + tr.note : ''}` });
     } else if (tr.type === 'expense' && tr.accountId === accId) {
-      entries.push({ date: tr.date, order: idx, direction: 'out', amount: amt, title: `${t('expensePrefix')}: ${tr.category || t('expensePrefix')}`, sourceDest: `${t('destPrefix')}: ${tr.category || t('expensePrefix')}${tr.note ? ' — ' + tr.note : ''}` });
+      const catLabel = localizeTxLabel(tr.category) || t('expensePrefix');
+      entries.push({ date: tr.date, order: idx, direction: 'out', amount: amt, title: `${t('expensePrefix')}: ${catLabel}`, sourceDest: `${t('destPrefix')}: ${catLabel}${tr.note ? ' — ' + tr.note : ''}` });
     } else if (tr.type === 'transfer') {
       if (tr.accountId === accId) {
         entries.push({ date: tr.date, order: idx, direction: 'out', amount: amt, title: t('transferOutTitle'), sourceDest: `${t('transferToAcc')}: ${getAccountName(tr.toAccountId)}${tr.note ? ' (' + tr.note + ')' : ''}` });
@@ -1970,10 +1981,11 @@ function renderTxRow(tr) {
   const isIn = tr.type === 'income', isTr = tr.type === 'transfer';
   const sign = isTr ? '⇄' : (isIn ? '+' : '-');
   const cls = isTr ? 'amber' : (isIn ? 'green' : 'red');
+  const titleText = isTr ? t('transferModalTitle') : localizeTxLabel(tr.category);
   return `
     <div class="list-item">
       <div>
-        <strong>${tr.category || (isTr ? t('transferModalTitle') : t('txDefaultCat'))}</strong>
+        <strong>${titleText}</strong>
         <div style="font-size:11px;color:var(--muted);">${formatDualDate(tr.date)} • ${isTr ? `${accName} → ${getAccountName(tr.toAccountId)}` : accName}</div>
         ${tr.note ? `<div style="font-size:12px;">${tr.note}</div>` : ''}
       </div>
@@ -2187,7 +2199,8 @@ function openEditTxModal(txId) {
   const tr = state.transactions.find(x => x.id === txId);
   if (!tr) return;
   const isTr = tr.type === 'transfer';
-  openModal(`<div class="modal-header"><h3>${t('editTxTitle')}</h3><button class="icon-btn" onclick="closeModal()">✕</button></div><label>${t('dateWord')}</label><div id="editTxDatePicker"></div><label>${t('amountWord')} (${tr.currency})</label><input type="number" id="editTxAmount" inputmode="decimal" value="${tr.amount}"><label>${t('accountWord')}</label><select id="editTxAccount">${accountOptionsHtml(tr.currency, tr.accountId)}</select>${isTr ? `<label>${t('toAccountLabel')}</label><select id="editTxToAccount">${accountOptionsHtml(tr.currency, tr.toAccountId)}</select>` : `<label>${t('categoryWord')}</label><input type="text" id="editTxCategory" value="${(tr.category || '').replace(/"/g, '&quot;')}">`}<label>${t('noteWord')}</label><input type="text" id="editTxNote" value="${(tr.note || '').replace(/"/g, '&quot;')}"><button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="updateTx('${tr.id}')">${t('saveBtn')}</button>`);
+  const catVal = isTr ? t('transferModalTitle') : localizeTxLabel(tr.category);
+  openModal(`<div class="modal-header"><h3>${t('editTxTitle')}</h3><button class="icon-btn" onclick="closeModal()">✕</button></div><label>${t('dateWord')}</label><div id="editTxDatePicker"></div><label>${t('amountWord')} (${tr.currency})</label><input type="number" id="editTxAmount" inputmode="decimal" value="${tr.amount}"><label>${t('accountWord')}</label><select id="editTxAccount">${accountOptionsHtml(tr.currency, tr.accountId)}</select>${isTr ? `<label>${t('toAccountLabel')}</label><select id="editTxToAccount">${accountOptionsHtml(tr.currency, tr.toAccountId)}</select>` : `<label>${t('categoryWord')}</label><input type="text" id="editTxCategory" value="${catVal.replace(/"/g, '&quot;')}">`}<label>${t('noteWord')}</label><input type="text" id="editTxNote" value="${(tr.note || '').replace(/"/g, '&quot;')}"><button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="updateTx('${tr.id}')">${t('saveBtn')}</button>`);
   renderDualDatePicker('editTxDatePicker', tr.date);
 }
 
@@ -2197,7 +2210,7 @@ function updateTx(txId) {
   const amount = parseFloat(document.getElementById('editTxAmount').value);
   if (!amount || amount <= 0) return alert(t('validAmountAlert'));
   tr.date = getPickerAd('editTxDatePicker'); tr.amount = amount; tr.accountId = document.getElementById('editTxAccount').value;
-  if (tr.type === 'transfer') { const toAcc = document.getElementById('editTxToAccount').value; if (tr.accountId === toAcc) return alert(t('sameAccTransferAlert')); tr.toAccountId = toAcc; }
+  if (tr.type === 'transfer') { const toAcc = document.getElementById('editTxToAccount').value; if (tr.accountId === toAcc) return alert(t('sameAccTransferAlert')); tr.toAccountId = toAcc; tr.category = t('transferModalTitle'); }
   else tr.category = document.getElementById('editTxCategory').value.trim() || t('txDefaultCat');
   tr.note = document.getElementById('editTxNote').value.trim();
   closeModal(); saveState();
@@ -2418,7 +2431,7 @@ function savePin() { const val = document.getElementById('newPinInput').value.tr
 
 function exportCSV() {
   let csv = '\uFEFFType,BS Date,AD Date,Category/Person,Amount,Currency,Account,Note\n';
-  state.transactions.forEach(tr => { const acc = state.accounts.find(a => a.id === tr.accountId)?.name || ''; csv += `"${tr.type}","${formatBs(tr.date)}","${tr.date}","${tr.category}","${tr.amount}","${tr.currency}","${acc}","${(tr.note || '').replace(/"/g, '""')}"\n`; });
+  state.transactions.forEach(tr => { const acc = state.accounts.find(a => a.id === tr.accountId)?.name || ''; csv += `"${tr.type}","${formatBs(tr.date)}","${tr.date}","${localizeTxLabel(tr.category)}","${tr.amount}","${tr.currency}","${acc}","${(tr.note || '').replace(/"/g, '""')}"\n`; });
   state.loans.forEach(l => { const p = state.persons.find(x => x.id === l.personId)?.name || ''; csv += `"Loan-${l.direction}","${formatBs(l.startDate)}","${l.startDate}","${p}","${l.principal}","${l.currency}","","Rate: ${l.rate}% ${l.rateType}"\n`; });
   downloadFile(csv, `mero_khata_${todayAd()}.csv`, 'text/csv;charset=utf-8;');
 }
