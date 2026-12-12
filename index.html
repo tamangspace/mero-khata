@@ -1906,8 +1906,8 @@ function renderAll() {
   if (verEl) verEl.innerText = APP_VERSION;
 
   const todayEl = document.getElementById('todayBsDisplay');
-  if (todayEl) todayEl.innerText = `${t('todayPrefix')}: ${t('bsPrefix')} ${formatBs(todayAd())} (${todayAd()})`;
-
+  /if (todayEl) todayEl.innerText = `${t('todayPrefix')}: ${t('bsPrefix')} ${formatBs(todayAd())} (${todayAd()})`;
+  if (todayEl) todayEl.innerText = `${t('todayPrefix')}: ${t('bsPrefix')} ${formatBs(todayAd())}`;
   const currBtn = document.getElementById('currencyBtn');
   if (currBtn) currBtn.innerText = state.currency === 'NPR' ? 'NPR (रु.)' : 'SAR';
 
